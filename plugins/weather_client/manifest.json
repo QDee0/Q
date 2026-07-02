@@ -1,0 +1,10 @@
+{
+    "id": "weather_client",
+    "name": "Прогноз погоди 🌤️",
+    "description": "Отримання поточного стану погоди та прогнозу для будь-якого міста світу через безкоштовне open-meteo API.",
+    "version": "1.0.0",
+    "enabled": true,
+    "compatibility": "compatible",
+    "author": "Antigravity",
+    "changelog": "1.0.0: Інтегровано геокодування міст та безкоштовний погодний провайдер Open-Meteo."
+}

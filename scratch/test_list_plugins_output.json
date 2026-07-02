@@ -1,0 +1,106 @@
+{
+    "status": "error_404",
+    "repo": "illya-user/q-plugins-repository",
+    "plugins": [
+        {
+            "id": "currency_converter",
+            "name": "Конвертер валют 💱",
+            "description": "Миттєва конвертація між популярними валютами (USD, EUR, UAH) за поточним ринковим курсом.",
+            "version": "1.0.0",
+            "enabled": true,
+            "compatibility": "compatible",
+            "author": "Antigravity",
+            "changelog": "1.0.0: Реалізовано завантаження курсів валют відносно гривні (UAH) або долара (USD).",
+            "installed": true,
+            "code": "import urllib.request\nimport json\n\ndef convert_currency(amount, from_val, to_val):\n    \"\"\"Конвертує грошову суму з однієї валюти в іншу.\n    Приклад: convert_currency(100, 'USD', 'UAH')\n    \"\"\"\n    try:\n        amount = float(amount)\n        from_val = from_val.strip().upper()\n        to_val = to_val.strip().upper()\n        \n        # Free public API (no key required)\n        url = f\"https://open.er-api.com/v6/latest/{from_val}\"\n        with urllib.request.urlopen(url, timeout=5) as response:\n            rates_data = json.loads(response.read().decode('utf-8'))\n            \n        if rates_data.get('result') != 'success':\n            return \"Не вдалося завантажити курси валют.\"\n            \n        rates = rates_data.get('rates', {})\n        if to_val not in rates:\n            return f\"Валюта {to_val} не підтримується.\"\n            \n        rate = rates[to_val]\n        converted = amount * rate\n        return f\"{amount} {from_val} = {converted:.2f} {to_val} (курс: {rate:.4f})\"\n    except Exception as e:\n        return f\"Помилка конвертації: {e}\"\n"
+        },
+        {
+            "id": "weather_client",
+            "name": "Прогноз погоди 🌤️",
+            "description": "Отримання поточного стану погоди та прогнозу для будь-якого міста світу через безкоштовне open-meteo API.",
+            "version": "1.0.0",
+            "enabled": true,
+            "compatibility": "compatible",
+            "author": "Antigravity",
+            "changelog": "1.0.0: Інтегровано геокодування міст та безкоштовний погодний провайдер Open-Meteo.",
+            "installed": true,
+            "code": "import urllib.request\nimport urllib.parse\nimport json\n\ndef get_weather(city_name):\n    \"\"\"Отримує поточну погоду для вказаного міста.\n    Приклад: get_weather('Київ')\n    \"\"\"\n    try:\n        # 1. Geocoding\n        geo_url = f\"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city_name)}&count=1&language=uk\"\n        with urllib.request.urlopen(geo_url, timeout=5) as response:\n            geo_data = json.loads(response.read().decode('utf-8'))\n            \n        if not geo_data.get('results'):\n            return f\"Місто '{city_name}' не знайдено.\"\n            \n        loc = geo_data['results'][0]\n        lat, lon = loc['latitude'], loc['longitude']\n        resolved_name = loc.get('name', city_name)\n        country = loc.get('country', '')\n        \n        # 2. Fetch weather\n        weather_url = f\"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current_weather=true\"\n        with urllib.request.urlopen(weather_url, timeout=5) as response:\n            w_data = json.loads(response.read().decode('utf-8'))\n            \n        cur = w_data.get('current_weather')\n        if not cur:\n            return \"Не вдалося отримати дані про погоду.\"\n            \n        temp = cur.get('temperature')\n        wind = cur.get('windspeed')\n        \n        return f\"Зараз у місті {resolved_name} ({country}): {temp}°C, швидкість вітру {wind} км/год.\"\n    except Exception as e:\n        return f\"Помилка отримання погоди: {e}\"\n"
+        },
+        {
+            "id": "screen_brightness",
+            "name": "Яскравість екрана ☀️",
+            "description": "Дозволяє К'ю регулювати яскравість монітора хост-комп'ютера за допомогою WMI команд.",
+            "version": "1.0.0",
+            "enabled": false,
+            "compatibility": "compatible",
+            "author": "Antigravity",
+            "changelog": "1.0.0: Перший реліз. Додано регулювання яскравості від 0 до 100%.",
+            "installed": false,
+            "code": "import subprocess\n\ndef set_brightness(level_percent):\n    \"\"\"Встановлює яскравість екрана монітора (0-100).\n    Приклад: set_brightness(75)\n    \"\"\"\n    try:\n        level = max(0, min(100, int(level_percent)))\n        # Execute PowerShell WMI query\n        cmd = f\"(Get-WmiObject -Namespace root/WMI -Class WmiMonitorBrightnessMethods).WmiSetBrightness(1,{level})\"\n        subprocess.Popen([\"powershell\", \"-Command\", cmd], shell=True)\n        return f\"Яскравість екрана встановлено на {level}%.\"\n    except Exception as e:\n        return f\"Не вдалося змінити яскравість: {e}\"\n"
+        },
+        {
+            "id": "home_assistant_control",
+            "name": "Home Assistant 🏡",
+            "description": "Інтеграція з Home Assistant для керування освітленням, розетками та кліматом розумного будинку.",
+            "version": "1.0.0",
+            "enabled": false,
+            "compatibility": "compatible",
+            "author": "Antigravity",
+            "changelog": "1.0.0: Перша версія. Додано базові запити до Home Assistant API.",
+            "installed": false,
+            "code": "import urllib.request\nimport json\n\ndef control_smart_home(entity_id, state):\n    \"\"\"Керує пристроями в Home Assistant.\n    Приклад: control_smart_home('light.living_room', 'on')\n    \"\"\"\n    try:\n        ha_url = \"http://homeassistant.local:8123/api/states/\" + entity_id\n        headers = {\n            \"Authorization\": \"Bearer YOUR_LONG_LIVED_ACCESS_TOKEN\",\n            \"Content-Type\": \"application/json\"\n        }\n        data = json.dumps({\"state\": state}).encode('utf-8')\n        req = urllib.request.Request(ha_url, data=data, headers=headers, method='POST')\n        with urllib.request.urlopen(req, timeout=5) as response:\n            res = json.loads(response.read().decode('utf-8'))\n        return f\"Статус пристрою {entity_id} змінено на {state}.\"\n    except Exception as e:\n        return f\"Не вдалося з'єднатися з Home Assistant: {e}. Будь ласка, перевірте токен та URL.\"\n"
+        },
+        {
+            "id": "face_recognition",
+            "name": "Розпізнавання облич 👤",
+            "description": "Сканування облич через веб-камеру для авторизації та персоналізованого спілкування з різними користувачами.",
+            "version": "0.9.0-alpha",
+            "enabled": false,
+            "compatibility": "incompatible",
+            "incompatibility_reason": "Потребує важких бібліотек комп'ютерного зору (OpenCV з face_recognition, dlib), які займають понад 1 ГБ і часто викликають конфлікти з MediaPipe Hands.",
+            "author": "GitHub Community",
+            "changelog": "0.9.0: Концепт модуля розпізнавання облич через dlib.",
+            "installed": false,
+            "code": "# Цей модуль позначений як важко реалізований.\n# Встановлення заблоковано через несумісність бібліотек.\ndef detect_user_face():\n    return \"Модуль не може бути завантажений.\"\n"
+        },
+        {
+            "id": "mi_home_control",
+            "name": "Xiaomi Mi Home 📱",
+            "description": "Керування побутовою технікою екосистеми Xiaomi (роботи-пилососи, зволожувачі, очищувачі повітря) напряму з К'ю.",
+            "version": "0.8.0-beta",
+            "enabled": false,
+            "compatibility": "incompatible",
+            "incompatibility_reason": "Протокол шифрування Xiaomi MiIO вимагає вилучення токенів пристроїв через кастомні додатки Mi Home, що є надто складним процесом.",
+            "author": "GitHub Community",
+            "changelog": "0.8.0: Концепт інтеграції з python-miio.",
+            "installed": false,
+            "code": "# Цей модуль позначений як важко реалізований.\n# Встановлення заблоковано через складність вилучення токенів.\ndef control_xiaomi_device():\n    return \"Модуль не активований.\"\n"
+        },
+        {
+            "id": "stable_diffusion",
+            "name": "Stable Diffusion 🎨",
+            "description": "Генерація зображень за допомогою локальної нейромережі Stable Diffusion (Automatic1111 WebUI).",
+            "version": "0.9.5-beta",
+            "enabled": false,
+            "compatibility": "incompatible",
+            "incompatibility_reason": "Вимагає наявності дискретної відеокарти Nvidia з мінімум 6-8 ГБ VRAM, а також встановленого локального бекенду обсягом моделей від 5 ГБ.",
+            "author": "GitHub Community",
+            "changelog": "0.9.5: Додано базові запити до локального API Automatic1111.",
+            "installed": false,
+            "code": "# Цей модуль позначений як важко реалізований.\n# Встановлення заблоковано через високі вимоги до VRAM та розміру моделей.\ndef generate_local_image():\n    return \"Потрібен локальний сервер Stable Diffusion.\"\n"
+        },
+        {
+            "id": "mic_equalizer",
+            "name": "Шумозаглушення мікрофона 🎙️",
+            "description": "Нейромережеве інтелектуальне приглушення шумів оточення для вхідного аудіопотоку в реальному часі.",
+            "version": "0.5.0-alpha",
+            "enabled": false,
+            "compatibility": "incompatible",
+            "incompatibility_reason": "Потребує встановлення низькорівневих драйверів віртуального аудіокабелю (VAC) та Kernel-level драйверів Windows.",
+            "author": "GitHub Community",
+            "changelog": "0.5.0: Концепт шумозаглушення на базі RNNoise.",
+            "installed": false,
+            "code": "# Цей модуль позначений як важко реалізований.\n# Встановлення заблоковано через вимоги до драйверів ядра Windows.\ndef toggle_noise_reduction():\n    return \"Драйвери ядра не знайдені.\"\n"
+        }
+    ]
+}

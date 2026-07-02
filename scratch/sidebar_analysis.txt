@@ -1,0 +1,69 @@
+Found Element IDs:
+  id="page-chat"
+  id="page-settings"
+  id="btn-tab-general"
+  id="btn-tab-debug"
+  id="page-commands"
+  id="page-memory"
+  id="page-rag"
+  id="page-telegram"
+  id="page-integrations"
+  id="page-logs"
+  id="page-info"
+  id="btn-tab-help-features"
+  id="btn-tab-help-commands"
+  id="btn-tab-help-changelog"
+
+Sidebar Snippet:
+<div class="sidebar">
+        <div class="logo-container" onclick="switchPage('chat')">
+            <div class="logo-wrapper">
+                <span class="logo">Q</span>
+                <span class="logo-badge">AI</span>
+            </div>
+            <span class="logo-sub">Q Assistant</span>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" id="nav-chat" onclick="switchPage('chat')">
+                <span class="nav-icon">💬</span>
+                <span class="nav-text">Чат</span>
+            </div>
+            <div class="nav-item" id="nav-settings" onclick="switchPage('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Опції</span>
+            </div>
+            <div class="nav-item" id="nav-commands" onclick="switchPage('commands')">
+                <span class="nav-icon">⚡</span>
+                <span class="nav-text">Ярлики</span>
+            </div>
+            <div class="nav-item" id="nav-memory" onclick="switchPage('memory')">
+                <span class="nav-icon">🧠</span>
+                <span class="nav-text">Пам'ять</span>
+            </div>
+            <div class="nav-item" id="nav-rag" onclick="switchPage('rag')">
+                <span class="nav-icon">📚</span>
+                <span class="nav-text">RAG</span>
+            </div>
+            <div class="nav-item" id="nav-telegram" onclick="switchPage('telegram')">
+                <span class="nav-icon">✈️</span>
+                <span class="nav-text">TG</span>
+            </div>
+            <div class="nav-item" id="nav-integrations" onclick="switchPage('integrations')">
+                <span class="nav-icon">🔑</span>
+                <span class="nav-text">Входи</span>
+            </div>
+            <div class="nav-item" id="nav-logs" onclick="switchPage('logs')">
+                <span class="nav-icon">📜</span>
+                <span class="nav-text">Лог</span>
+            </div>
+            <div class="nav-item" id="nav-info" onclick="switchPage('info')">
+                <span class="nav-icon">ℹ️</span>
+                <span class="nav-text">Інфо</span>
+            </div>
+        </div>
+        <div class="sidebar-bottom">
+            <div class="nav-btn-service" onclick="restartAssistant()" title="Перезапустити К'ю">
+                <span class="nav-icon">🔄</span>
+                <span class="nav-text">Рест</span>
+            </div>
+            <div class="nav-btn-service" onclick="exitApp()" title="Повний

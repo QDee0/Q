@@ -1,0 +1,23 @@
+[
+    {
+        "original_text": "перемкни музику в spotify на наступну",
+        "keywords": [
+            "спотіфай",
+            "музика",
+            "плейлист"
+        ],
+        "action_type": "python_exec",
+        "payload": "import pyautogui\npyautogui.press('nexttrack')"
+    },
+    {
+        "original_text": "перемкни музику в spotify на попередню",
+        "keywords": [
+            "спотіфай",
+            "музика",
+            "попередня",
+            "попередню"
+        ],
+        "action_type": "python_exec",
+        "payload": "import pyautogui\npyautogui.press('prevtrack')"
+    }
+]

@@ -1,0 +1,411 @@
+setup_info_frame found at line 2005
+2000:             success, msg = send_discord_webhook(url, "🚀 Тестове повідомлення від Q Assistant!")
+
+2001:             color = "green" if success else "red"
+
+2002:             self.after(0, lambda: self.lbl_integrations_status.configure(text=msg, text_color=color))
+
+2003:         threading.Thread(target=run_test, daemon=True).start()
+
+2004: 
+
+2005:     def setup_info_frame(self):
+
+2006:         # Заголовок вкладки
+
+2007:         lbl_title = ctk.CTkLabel(self.frame_info, text="ℹ️ Довідка та Функціонал К'ю", font=("Segoe UI", 20, "bold"), text_color=self.COLOR_ACCENT)
+
+2008:         lbl_title.pack(pady=(15, 2))
+
+2009:         
+
+2010:         lbl_subtitle = ctk.CTkLabel(self.frame_info, text="Детальний опис усіх можливостей та історія оновлень вашого асистента", font=("Segoe UI", 12, "italic"), text_color=self.COLOR_TEXT_MUTED)
+
+2011:         lbl_subtitle.pack(pady=(0, 5))
+
+2012:         
+
+2013:         # Tabview для розділення Опису та Changelog
+
+2014:         self.info_tabview = ctk.CTkTabview(
+
+2015:             self.frame_info,
+
+2016:             segmented_button_selected_color=self.COLOR_ACCENT,
+
+2017:             segmented_button_selected_hover_color=self.COLOR_ACCENT_HOVER,
+
+2018:             segmented_button_unselected_color=self.BG_SIDEBAR,
+
+2019:             segmented_button_unselected_hover_color=self.BORDER_COLOR,
+
+2020:             fg_color=self.BG_CARD,
+
+2021:             border_width=1,
+
+2022:             border_color=self.BORDER_COLOR
+
+2023:         )
+
+2024:         self.info_tabview.pack(fill="both", expand=True, padx=15, pady=(5, 10))
+
+2025:         
+
+2026:         try:
+
+2027:             self.info_tabview._segmented_button.configure(font=("Segoe UI", 12, "bold"))
+
+2028:         except:
+
+2029:             pass
+
+2030:             
+
+2031:         tab_features = self.info_tabview.add("🚀 Функції")
+
+2032:         tab_commands = self.info_tabview.add("💬 Голосові команди")
+
+2033:         tab_changelog = self.info_tabview.add("📜 Журнал оновлень")
+
+2034:         
+
+2035:         # Скрол-контейнери
+
+2036:         scroll_features = ctk.CTkScrollableFrame(tab_features, fg_color="transparent")
+
+2037:         scroll_features.pack(fill="both", expand=True, padx=5, pady=5)
+
+2038:         
+
+2039:         scroll_commands = ctk.CTkScrollableFrame(tab_commands, fg_color="transparent")
+
+2040:         scroll_commands.pack(fill="both", expand=True, padx=5, pady=5)
+
+2041:         
+
+2042:         scroll_changelog = ctk.CTkScrollableFrame(tab_changelog, fg_color="transparent")
+
+2043:         scroll_changelog.pack(fill="both", expand=True, padx=5, pady=5)
+
+2044:         
+
+2045:         # ----------------- 1. Вкладка ФУНКЦІЙ (COLLAPSIBLE ACCORDION) -----------------
+
+2046:         sections = INFO_SECTIONS
+
+2047:         
+
+2048:         for sec in sections:
+
+2049:             collapsible = CollapsibleFrame(scroll_features, title=sec["title"])
+
+2050:             collapsible.pack(fill="x", pady=4, padx=5)
+
+2051:             try:
+
+2052:                 collapsible.header_btn.configure(text_color=sec["color"])
+
+2053:             except:
+
+2054:                 pass
+
+2055:             
+
+2056:             lbl_sec_content = ctk.CTkLabel(
+
+2057:                 collapsible.content_frame, 
+
+2058:                 text=sec["content"], 
+
+2059:                 font=("Segoe UI", 12), 
+
+2060:                 text_color=self.COLOR_TEXT_PRIMARY, 
+
+2061:                 justify="left", 
+
+2062:                 anchor="w", 
+
+2063:                 wraplength=440
+
+2064:             )
+
+2065:             lbl_sec_content.pack(fill="x", padx=14, pady=10)
+
+2066:             
+
+2067:         # ----------------- 1.5. Вкладка ГОЛОСОВИХ КОМАНД (COLLAPSIBLE ACCORDION) -----------------
+
+2068:         for cat in INFO_COMMANDS:
+
+2069:             collapsible = CollapsibleFrame(scroll_commands, title=cat["category"])
+
+2070:             collapsible.pack(fill="x", pady=4, padx=5)
+
+2071:             try:
+
+2072:                 collapsible.header_btn.configure(text_color=cat["color"])
+
+2073:             except:
+
+2074:                 pass
+
+2075:             
+
+2076:             for cmd in cat["commands"]:
+
+2077:                 frame_cmd = ctk.CTkFrame(collapsible.content_frame, fg_color="transparent")
+
+2078:                 frame_cmd.pack(fill="x", padx=10, pady=4)
+
+2079:                 
+
+2080:                 lbl_phrase = ctk.CTkLabel(
+
+2081:                     frame_cmd, 
+
+2082:                     text=f"» \"{cmd['phrase']}\"", 
+
+2083:                     font=("Consolas", 11, "bold"),
+
+2084:                     text_color=self.COLOR_ACCENT, 
+
+2085:                     anchor="w"
+
+2086:                 )
+
+2087:                 lbl_phrase.pack(fill="x")
+
+2088:                 
+
+2089:                 lbl_desc = ctk.CTkLabel(
+
+2090:                     frame_cmd, 
+
+2091:                     text=cmd["desc"], 
+
+2092:                     font=("Segoe UI", 11),
+
+2093:                     text_color=self.COLOR_TEXT_MUTED, 
+
+2094:                     anchor="w",
+
+2095:                     justify="left",
+
+2096:                     wraplength=420
+
+2097:                 )
+
+2098:                 lbl_desc.pack(fill="x", padx=(10, 0))
+
+2099:             
+
+2100:         # ----------------- 2. Вкладка CHANGELOG (COLLAPSIBLE ACCORDION) -----------------
+
+2101:         updates = INFO_UPDATES
+
+2102:         
+
+2103:         for upd in updates:
+
+2104:             collapsible = CollapsibleFrame(scroll_changelog, title=f"{upd['version']}  —  {upd['date']}")
+
+2105:             collapsible.pack(fill="x", pady=4, padx=5)
+
+2106:             
+
+2107:             lbl_desc = ctk.CTkLabel(
+
+2108:                 collapsible.content_frame, 
+
+2109:                 text=upd["details"], 
+
+2110:                 font=("Segoe UI", 13), 
+
+2111:                 text_color=self.COLOR_TEXT_PRIMARY,
+
+2112:                 justify="left", 
+
+2113:                 anchor="w", 
+
+2114:                 wraplength=430
+
+2115:             )
+
+2116:             lbl_desc.pack(padx=15, pady=12, fill="both")
+
+2117: 
+
+2118:     def setup_clipboard_bindings(self):
+
+2119:         # Макетно-незалежні гарячі клавіші для буфера обміну (Windows keycodes)
+
+2120:         self.bind_all("<Control-KeyPress>", self.handle_control_key)
+
+2121: 
+
+2122:     def handle_control_key(self, event):
+
+2123:         # 86 = V (Paste), 67 = C (Copy), 88 = X (Cut), 65 = A (Select All)
+
+2124:         # Коди віртуальних клавіш на Windows стабільні і не залежать від мови вводу
+
+2125:         if event.keycode == 86:
+
+2126:             return self.global_paste(event)
+
+2127:         elif event.keycode == 67:
+
+2128:             return self.global_copy(event)
+
+2129:         elif event.keycode == 88:
+
+2130:             return self.global_cut(event)
+
+2131:         elif event.keycode == 65:
+
+2132:             return self.global_select_all(event)
+
+2133: 
+
+2134:     def _get_real_widget(self, widget):
+
+2135:         """Отримує справжній tk.Entry або tk.Text з CTkEntry/CTkTextbox обгортки."""
+
+2136:         import tkinter as tk
+
+2137:         if isinstance(widget, (tk.Entry, tk.Text)):
+
+2138:             return widget
+
+2139:         # CTkEntry містить внутрішній tk.Entry у атрибуті _entry
+
+2140:         if hasattr(widget, '_entry') and isinstance(widget._entry, tk.Entry):
+
+2141:             return widget._entry
+
+2142:         # CTkTextbox містить внутрішній tk.Text у атрибуті _textbox
+
+2143:         if hasattr(widget, '_textbox') and isinstance(widget._textbox, tk.Text):
+
+2144:             return widget._textbox
+
+2145:         return widget
+
+2146: 
+
+2147:     def global_paste(self, event):
+
+2148:         """Вставка: використовуємо focus_get() для надійного визначення активного поля."""
+
+2149:         import tkinter as tk
+
+2150:         focused = self.focus_get()
+
+2151:         if focused is None:
+
+2152:             return "break"
+
+2153:         widget = self._get_real_widget(focused)
+
+2154:         try:
+
+2155:             text = self.clipboard_get(type="STRING")
+
+2156:             if isinstance(widget, tk.Entry):
+
+2157:                 try:
+
+2158:                     widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+
+2159:                 except tk.TclError:
+
+2160:                     pass
+
+2161:                 widget.insert(widget.index(tk.INSERT), text)
+
+2162:             elif isinstance(widget, tk.Text):
+
+2163:                 try:
+
+2164:                     widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+
+2165:                 except tk.TclError:
+
+2166:                     pass
+
+2167:                 widget.insert(tk.INSERT, text)
+
+2168:         except tk.TclError:
+
+2169:             try:
+
+2170:                 text = self.clipboard_get()
+
+2171:                 if isinstance(widget, tk.Entry):
+
+2172:                     try:
+
+2173:                         widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+
+2174:                     except tk.TclError:
+
+2175:                         pass
+
+2176:                     widget.insert(widget.index(tk.INSERT), text)
+
+2177:                 elif isinstance(widget, tk.Text):
+
+2178:                     try:
+
+2179:                         widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+
+2180:                     except tk.TclError:
+
+2181:                         pass
+
+2182:                     widget.insert(tk.INSERT, text)
+
+2183:             except tk.TclError:
+
+2184:                 pass
+
+2185:         return "break"
+
+2186: 
+
+2187:     def global_copy(self, event):
+
+2188:         """Копіювання: використовуємо focus_get() для надійного визначення активного поля."""
+
+2189:         import tkinter as tk
+
+2190:         focused = self.focus_get()
+
+2191:         if focused is None:
+
+2192:             return "break"
+
+2193:         widget = self._get_real_widget(focused)
+
+2194:         try:
+
+2195:             if isinstance(widget, tk.Entry):
+
+2196:                 selected = widget.selection_get()
+
+2197:                 self.clipboard_clear()
+
+2198:                 self.clipboard_append(selected)
+
+2199:             elif isinstance(widget, tk.Text):
+
+2200:                 selected = widget.get(tk.SEL_FIRST, tk.SEL_LAST)
+
+2201:                 self.clipboard_clear()
+
+2202:                 self.clipboard_append(selected)
+
+2203:         except tk.TclError:
+
+2204:             pass
+

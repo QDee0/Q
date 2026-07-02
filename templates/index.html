@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q Assistant Remote Dashboard</title>
+    <!-- Outfit & Inter Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --accent-primary: #3a7ebf;
+            --accent-secondary: #00ffff;
+            --accent-alert: #ff0055;
+            --card-bg: rgba(30, 30, 40, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-color: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b, #0f052d);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Glassmorphism Lock Screen */
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(25px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #lock-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .auth-card p {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            letter-spacing: 2px;
+            transition: border-color 0.3s;
+        }
+
+        .auth-input:focus {
+            border-color: var(--accent-secondary);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), #1e538d);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.3s;
+        }
+
+        .auth-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .auth-btn:active {
+            transform: scale(0.98);
+        }
+
+        #auth-error {
+            color: var(--accent-alert);
+            font-size: 0.9rem;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        /* Main App Grid Dashboard */
+        #app-dashboard {
+            width: 95%;
+            max-width: 1200px;
+            padding: 30px 10px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+        }
+
+        #app-dashboard.visible {
+            opacity: 1;
+        }
+
+        @media (max-width: 900px) {
+            #app-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Header block */
+        .header-section {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .dashboard-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .status-badge {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid #22c55e;
+            color: #4ade80;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #f87171;
+        }
+
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            background-color: currentColor;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        /* Glassmorphic Panel Base */
+        .glass-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Screenshot Viewer Panel */
+        .screen-container {
+            position: relative;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .screen-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .screen-overlay {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.6);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Action Buttons Grid */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-btn svg {
+            width: 28px;
+            height: 28px;
+            stroke: currentColor;
+            fill: none;
+            transition: transform 0.3s;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(58, 126, 191, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .action-btn:hover svg {
+            transform: scale(1.1);
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .action-btn.alert-btn {
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .action-btn.alert-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--accent-alert);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.25);
+        }
+
+        /* Chat / Console Panel */
+        .chat-panel {
+            height: 580px;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .chat-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.user {
+            background: var(--accent-primary);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-bubble.q {
+            background: rgba(255, 255, 255, 0.08);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .chat-bubble.system {
+            background: transparent;
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 0.8rem;
+            align-self: center;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .chat-sender {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .chat-send-btn {
+            background: var(--accent-primary);
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .chat-send-btn:hover {
+            background: #1e538d;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Passcode Authentication Panel -->
+    <div id="lock-screen">
+        <div class="auth-card">
+            <div class="auth-logo">Q ASSISTANT</div>
+            <p>Введіть ваш ключ підключення (passcode) для керування комп'ютером</p>
+            <input type="password" id="passcode-field" class="auth-input" placeholder="Q-XXXXXX" maxlength="15">
+            <button id="auth-submit" class="auth-btn" onclick="submitAuth()">Увійти в систему</button>
+            <div id="auth-error"></div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Application -->
+    <div id="app-dashboard">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="dashboard-title">Q Remote Hub</div>
+            <div id="system-status" class="status-badge offline">
+                <div class="dot"></div>
+                <span id="status-text">Q Offline</span>
+            </div>
+        </div>
+
+        <!-- Left Column: Screencast & Custom Grid Buttons -->
+        <div class="glass-panel">
+            <div class="panel-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Трансляція робочого столу</span>
+            </div>
+            
+            <div class="screen-container">
+                <img id="desktop-feed" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100%' height='100%' fill='%230b0f19'/></svg>" alt="Desktop View">
+                <div class="screen-overlay" id="fps-counter">Офлайн</div>
+            </div>
+
+            <!-- Actions panel -->
+            <div class="actions-grid">
+                <button class="action-btn" onclick="sendSystemAction('play_pause')">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="5" x2="19" y2="19" stroke-width="3"/></svg>
+                    Play / Pause
+                </button>
+                <button class="action-btn" onclick="sendSystemAction('volume_up')">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    Гучність +
+                </button>
+                <button class="action-btn" onclick="sendSystemAction('volume_down')">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    Гучність -
+                </button>
+                <button class="action-btn" onclick="sendSystemAction('mute')">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    Без звуку
+                </button>
+                <button class="action-btn" onclick="sendSystemAction('lock')">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Заблокувати
+                </button>
+                <button class="action-btn alert-btn" onclick="sendSystemAction('stop')">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+                    Зупинити дію
+                </button>
+                <button class="action-btn alert-btn" onclick="triggerPowerOff()">
+                    <svg viewBox="0 0 24 24" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                    Вимкнути ПК
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive AI Terminal Chat -->
+        <div class="glass-panel chat-panel">
+            <div class="panel-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Командний інтерфейс К'ю</span>
+            </div>
+
+            <!-- Messages Window -->
+            <div class="chat-messages" id="chat-box">
+                <div class="chat-bubble system">Чекаю на з'єднання з Q...</div>
+            </div>
+
+            <!-- Input Row -->
+            <div class="chat-input-row">
+                <input type="text" id="chat-input-field" class="chat-input" placeholder="Введіть голосову або ШІ команду..." onkeydown="if(event.key==='Enter') sendChatCommand()">
+                <button class="chat-send-btn" onclick="sendChatCommand()">Надіслати</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_PASSCODE = "{{PASSCODE}}";
+        let wsClient = null;
+        let isAuthorized = false;
+
+        // Auto-focus passcode field
+        window.onload = function() {
+            const stored = localStorage.getItem("q_auth_passcode");
+            if (stored === SERVER_PASSCODE) {
+                isAuthorized = true;
+                document.getElementById("lock-screen").classList.add("hidden");
+                document.getElementById("app-dashboard").classList.add("visible");
+                connectWebSocket(stored);
+            } else {
+                document.getElementById("passcode-field").focus();
+            }
+        };
+
+        function submitAuth() {
+            const entered = document.getElementById("passcode-field").value.trim();
+            if (entered === SERVER_PASSCODE) {
+                isAuthorized = true;
+                localStorage.setItem("q_auth_passcode", entered);
+                document.getElementById("lock-screen").classList.add("hidden");
+                document.getElementById("app-dashboard").classList.add("visible");
+                connectWebSocket(entered);
+            } else {
+                document.getElementById("auth-error").innerText = "Неправильний ключ підключення!";
+                document.getElementById("passcode-field").value = "";
+                document.getElementById("passcode-field").focus();
+            }
+        }
+
+        function connectWebSocket(passcode) {
+            const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${protocol}//${window.location.host}/ws/web`;
+            
+            wsClient = new WebSocket(wsUrl);
+
+            wsClient.onopen = () => {
+                console.log("[WS] Підключено до сервера");
+                addSystemMsg("Підключено до сервера. З'єднання активне.");
+                // Immediately send empty ping containing passcode to authorize
+                wsClient.send(JSON.stringify({ type: "ping", passcode: passcode }));
+            };
+
+            wsClient.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+
+                if (msg.type === "screenshot") {
+                    document.getElementById("desktop-feed").src = `data:image/jpeg;base64,${msg.data}`;
+                    document.getElementById("fps-counter").innerText = "Трансляція екрана active";
+                    
+                    // Mark system as online
+                    setSystemOnline(true);
+                } 
+                else if (msg.type === "chat") {
+                    addChatBubble(msg.sender, msg.text, msg.msg_type);
+                }
+                else if (msg.type === "web_clients_count") {
+                    // Daemon replies with viewers count
+                    setSystemOnline(true);
+                }
+                else if (msg.type === "auth_error") {
+                    addSystemMsg(`Помилка авторизації: ${msg.message}`);
+                    localStorage.removeItem("q_auth_passcode");
+                    window.location.reload();
+                }
+                else if (msg.type === "system_error") {
+                    addSystemMsg(`Помилка системи: ${msg.message}`);
+                }
+            };
+
+            wsClient.onclose = () => {
+                console.log("[WS] З'єднання закрите");
+                addSystemMsg("Втрачено зв'язок з сервером. Перепідключення через 5 секунд...");
+                setSystemOnline(false);
+                setTimeout(() => connectWebSocket(passcode), 5000);
+            };
+        }
+
+        function setSystemOnline(isOnline) {
+            const badge = document.getElementById("system-status");
+            const text = document.getElementById("status-text");
+            if (isOnline) {
+                badge.classList.remove("offline");
+                text.innerText = "Q Online";
+            } else {
+                badge.classList.add("offline");
+                text.innerText = "Q Offline";
+                document.getElementById("fps-counter").innerText = "Офлайн";
+            }
+        }
+
+        function addSystemMsg(text) {
+            const box = document.getElementById("chat-box");
+            const bubble = document.createElement("div");
+            bubble.className = "chat-bubble system";
+            bubble.innerText = text;
+            box.appendChild(bubble);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function addChatBubble(sender, text, type) {
+            const box = document.getElementById("chat-box");
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble ${type === 'user' ? 'user' : 'q'}`;
+            
+            const senderSpan = document.createElement("div");
+            senderSpan.className = "chat-sender";
+            senderSpan.innerText = sender;
+            
+            const textDiv = document.createElement("div");
+            textDiv.innerText = text;
+            
+            bubble.appendChild(senderSpan);
+            bubble.appendChild(textDiv);
+            box.appendChild(bubble);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatCommand() {
+            const input = document.getElementById("chat-input-field");
+            const text = input.value.trim();
+            if (!text || !wsClient || wsClient.readyState !== WebSocket.OPEN) return;
+
+            const passcode = localStorage.getItem("q_auth_passcode");
+            
+            // Render locally
+            addChatBubble("Ви", text, "user");
+            
+            wsClient.send(JSON.stringify({
+                type: "command",
+                text: text,
+                passcode: passcode
+            }));
+            
+            input.value = "";
+        }
+
+        function sendSystemAction(action) {
+            if (!wsClient || wsClient.readyState !== WebSocket.OPEN) return;
+            const passcode = localStorage.getItem("q_auth_passcode");
+            wsClient.send(JSON.stringify({
+                type: "action",
+                action: action,
+                passcode: passcode
+            }));
+        }
+
+        function triggerPowerOff() {
+            if (confirm("Ви дійсно хочете повністю вимкнути комп'ютер?")) {
+                sendSystemAction("shutdown");
+            }
+        }
+    </script>
+</body>
+</html>

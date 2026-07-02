@@ -1,0 +1,141 @@
+1050:             corner_radius=8
+1051:         )
+1052:         self.textbox_sc.grid(row=3, column=0, columnspan=2, pady=10, padx=15, sticky="nsew")
+1053:         inner_frame.grid_rowconfigure(3, weight=1)
+1054:         self.refresh_shortcuts_list()
+1055: 
+1056:     def setup_memory_frame(self):
+1057:         inner_frame = ctk.CTkFrame(self.frame_memory, fg_color="transparent")
+1058:         inner_frame.pack(pady=15, padx=20, fill="both", expand=True)
+1059:         
+1060:         lbl = ctk.CTkLabel(inner_frame, text="🧠 Запам'ятовані команди та навички", font=("Segoe UI", 14, "bold"), text_color=self.COLOR_TEXT_PRIMARY)
+1061:         lbl.grid(row=0, column=0, columnspan=2, pady=(0, 10))
+1062:         
+1063:         self.scroll_memory = ctk.CTkScrollableFrame(
+1064:             inner_frame, 
+1065:             width=500, 
+1066:             height=180,
+1067:             fg_color=self.BG_CARD,
+1068:             border_width=1,
+1069:             border_color=self.BORDER_COLOR,
+1070:             corner_radius=12
+1071:         )
+1072:         self.scroll_memory.grid(row=1, column=0, columnspan=2, pady=5, sticky="nsew")
+1073:         inner_frame.grid_rowconfigure(1, weight=1)
+1074:         
+1075:         # Форма для додавання/редагування
+1076:         form_frame = ctk.CTkFrame(inner_frame, fg_color=self.BG_CARD, border_width=1, border_color=self.BORDER_COLOR, corner_radius=12)
+1077:         form_frame.grid(row=2, column=0, columnspan=2, pady=10, sticky="ew")
+1078:         form_frame.grid_columnconfigure(1, weight=1)
+1079:         
+1080:         ctk.CTkLabel(form_frame, text="Оригінальна фраза:", font=("Segoe UI", 11, "bold")).grid(row=0, column=0, padx=15, pady=8, sticky="w")
+1081:         self.entry_mem_text = ctk.CTkEntry(
+1082:             form_frame, 
+1083:             width=350,
+1084:             fg_color=self.BG_MAIN,
+1085:             border_color=self.BORDER_COLOR,
+1086:             text_color=self.COLOR_TEXT_PRIMARY,
+1087:             font=("Segoe UI", 12),
+1088:             corner_radius=8
+1089:         )
+1090:         self.entry_mem_text.grid(row=0, column=1, padx=15, pady=8, sticky="ew")
+1091:         
+1092:         ctk.CTkLabel(form_frame, text="Ключові слова (через кому):", font=("Segoe UI", 11, "bold")).grid(row=1, column=0, padx=15, pady=8, sticky="w")
+1093:         self.entry_mem_kw = ctk.CTkEntry(
+1094:             form_frame, 
+1095:             width=350,
+1096:             fg_color=self.BG_MAIN,
+1097:             border_color=self.BORDER_COLOR,
+1098:             text_color=self.COLOR_TEXT_PRIMARY,
+1099:             font=("Segoe UI", 12),
+1100:             corner_radius=8
+1101:         )
+1102:         self.entry_mem_kw.grid(row=1, column=1, padx=15, pady=8, sticky="ew")
+1103:         
+1104:         ctk.CTkLabel(form_frame, text="Тип дії:", font=("Segoe UI", 11, "bold")).grid(row=2, column=0, padx=15, pady=8, sticky="w")
+1105:         self.combo_mem_type = ctk.CTkComboBox(
+1106:             form_frame, 
+1107:             values=["powershell", "python_exec", "text", "change_name", "python_skill"],
+1108:             fg_color=self.BG_MAIN,
+1109:             border_color=self.BORDER_COLOR,
+1110:             button_color=self.BORDER_COLOR,
+1111:             text_color=self.COLOR_TEXT_PRIMARY,
+1112:             font=("Segoe UI", 12),
+1113:             corner_radius=8
+1114:         )
+1115:         self.combo_mem_type.grid(row=2, column=1, padx=15, pady=8, sticky="w")
+1116:         
+1117:         ctk.CTkLabel(form_frame, text="Код / Payload:", font=("Segoe UI", 11, "bold")).grid(row=3, column=0, padx=15, pady=8, sticky="nw")
+1118:         self.txt_mem_payload = ctk.CTkTextbox(
+1119:             form_frame, 
+1120:             width=350, 
+1121:             height=60,
+1122:             fg_color=self.BG_MAIN,
+1123:             border_color=self.BORDER_COLOR,
+1124:             border_width=1,
+1125:             text_color=self.COLOR_TEXT_PRIMARY,
+1126:             font=("Consolas", 11),
+1127:             corner_radius=8
+1128:         )
+1129:         self.txt_mem_payload.grid(row=3, column=1, padx=15, pady=8, sticky="ew")
+1130:         
+1131:         btn_frame = ctk.CTkFrame(form_frame, fg_color="transparent")
+1132:         btn_frame.grid(row=4, column=0, columnspan=2, pady=12)
+1133:         
+1134:         btn_kw = {
+1135:             "font": ("Segoe UI", 11, "bold"),
+1136:             "corner_radius": 8,
+1137:             "height": 32
+1138:         }
+1139:         
+1140:         self.btn_add_mem = ctk.CTkButton(
+1141:             btn_frame, 
+1142:             text="Зберегти / Оновити", 
+1143:             command=self.save_memory_item,
+1144:             fg_color=self.COLOR_ACCENT,
+1145:             hover_color=self.COLOR_ACCENT_HOVER,
+1146:             text_color=self.COLOR_TEXT_PRIMARY,
+1147:             **btn_kw
+1148:         )
+1149:         self.btn_add_mem.pack(side="left", padx=8)
+1150:         
+1151:         self.btn_del_mem = ctk.CTkButton(
+1152:             btn_frame, 
+1153:             text="Видалити", 
+1154:             fg_color=self.COLOR_RED, 
+1155:             hover_color=self.COLOR_RED_HOVER, 
+1156:             text_color=self.COLOR_TEXT_PRIMARY,
+1157:             command=self.delete_memory_item,
+1158:             **btn_kw
+1159:         )
+1160:         self.btn_del_mem.pack(side="left", padx=8)
+1161:         
+1162:         self.btn_clear_mem_form = ctk.CTkButton(
+1163:             btn_frame, 
+1164:             text="Очистити форму", 
+1165:             fg_color=self.BG_MAIN, 
+1166:             hover_color=self.BORDER_COLOR,
+1167:             border_width=1,
+1168:             border_color=self.BORDER_COLOR,
+1169:             text_color=self.COLOR_TEXT_MUTED,
+1170:             command=self.clear_memory_form,
+1171:             **btn_kw
+1172:         )
+1173:         self.btn_clear_mem_form.pack(side="left", padx=8)
+1174:         
+1175:         self.refresh_memory_list()
+1176: 
+1177:     def setup_console_frame(self):
+1178:         lbl = ctk.CTkLabel(
+1179:             self.frame_console, 
+1180:             text="📜 Системна консоль логування (Режим розробника):", 
+1181:             font=("Segoe UI", 13, "bold"),
+1182:             text_color=self.COLOR_TEXT_PRIMARY
+1183:         )
+1184:         lbl.pack(pady=(15, 5), padx=20, anchor="w")
+1185:         
+1186:         self.console_textbox = ctk.CTkTextbox(
+1187:             self.frame_console, 
+1188:             wrap="word", 
+1189:             state="disabled",
+1190:             fg_color="#09090b",

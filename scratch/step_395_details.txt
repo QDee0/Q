@@ -1,0 +1,1 @@
+I will search for any occurrences of `select_frame` inside `gui.py` to identify the navigation handling method.

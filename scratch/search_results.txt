@@ -1,0 +1,57 @@
+679: /* Glassmorphic Modal Dialog */
+1005: /* Mod Hub Styles */
+1074: /* Mod Modal View Styles */
+1142: <div class="nav-item" id="nav-mods" onclick="switchPage('mods')">
+1192: <button class="add-chip-btn" onclick="openAddChipModal()">➕</button>
+1647: <select class="settings-control" id="camera-keyboard-mode" onchange="setKeyboardMode(this.value)" style="min-width: 120px;">
+1674: <!-- Mods Hub Page -->
+1675: <div class="content-page" id="page-mods">
+1678: <h3 class="settings-section-title">🧩 Q Mod Hub</h3>
+1679: <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Керування локальними плагінами та рекомендованими модифікаціями для К'ю в один клік.</p>
+1683: <div class="list-container scroll-container" id="installed-mods-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px; max-height: 200px; overflow-y: auto;">
+1690: <div class="list-container scroll-container" id="recommended-mods-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px; max-height: 200px; overflow-y: auto;">
+1726: <!-- Modals -->
+1733: <button class="modal-btn cancel" onclick="closeAddChipModal()">Скасувати</button>
+1739: <!-- Mod Detail Modal -->
+1742: <div class="modal-title" id="mod-modal-title" style="font-size: 1.1rem; color: var(--accent-cyan);">Назва плагіна</div>
+1745: <button class="tab-btn active" id="btn-mod-tab-details" onclick="switchModModalTab('details')">Деталі</button>
+1746: <button class="tab-btn" id="btn-mod-tab-code" onclick="switchModModalTab('code')">Вихідний код</button>
+1747: <button class="tab-btn" id="btn-mod-tab-changelog" onclick="switchModModalTab('changelog')">Журнал змін</button>
+1752: <p id="mod-modal-desc" style="font-size: 0.82rem; line-height: 1.45; color: var(--text-primary); margin-bottom: 8px;">Опис плагіна...</p>
+1762: <pre class="mod-code-view" id="mod-modal-code"># Код плагіна</pre>
+1771: <button class="modal-btn cancel" onclick="closeModDetailModal()" style="padding: 8px 16px;">Закрити</button>
+2023: function openAddChipModal() {
+2027: function closeAddChipModal() {
+2040: closeAddChipModal();
+2715: function setKeyboardMode(mode) {
+2768: // --- Mod Hub JS Methods ---
+2769: let allMods = [];
+2770: let activeModDetailsId = null;
+2772: function loadMods(mods) {
+2773: allMods = mods;
+2774: const installedList = document.getElementById('installed-mods-list');
+2775: const recommendedList = document.getElementById('recommended-mods-list');
+2783: mods.forEach(mod => {
+2796: <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="showModDetails('${mod.id}')">Деталі</button>
+2798: <input type="checkbox" ${statusChecked} onchange="toggleMod('${mod.id}', this.checked)">
+2801: <button class="btn-mini" style="padding: 6px 10px; font-size: 0.72rem;" onclick="deleteMod('${mod.id}')">Видалити</button>
+2809: <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="showModDetails('${mod.id}')">Деталі</button>
+2810: <button class="btn-action-primary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="installMod('${mod.id}')">Встановити</button>
+2816: <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="showModDetails('${mod.id}')">Деталі</button>
+2847: installedList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 15px;">Немає встановлених плагінів</div>`;
+2850: recommendedList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 15px;">Усі рекомендовані плагіни вже встановлені</div>`;
+2854: function toggleMod(pluginId, enable) {
+2856: window.pywebview.api.toggle_mod(pluginId, enable).then(loadMods);
+2860: function installMod(pluginId) {
+2862: window.pywebview.api.install_mod(pluginId).then(loadMods);
+2866: function deleteMod(pluginId) {
+2867: if (confirm(`Ви дійсно хочете видалити мод '${pluginId}' з диска?`)) {
+2869: window.pywebview.api.delete_mod(pluginId).then(loadMods);
+2874: function showModDetails(pluginId) {
+2875: const mod = allMods.find(m => m.id === pluginId);
+2878: activeModDetailsId = pluginId;
+2905: document.getElementById('mod-modal-changelog').innerText = mod.changelog || 'Журнал змін відсутній для цього плагіна.';
+2908: switchModModalTab('details');
+2913: function switchModModalTab(tabId) {
+2923: function closeModDetailModal() {
+2925: activeModDetailsId = null;

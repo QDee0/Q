@@ -1,0 +1,10 @@
+{
+    "id": "currency_converter",
+    "name": "Конвертер валют 💱",
+    "description": "Миттєва конвертація між популярними валютами (USD, EUR, UAH) за поточним ринковим курсом.",
+    "version": "1.0.0",
+    "enabled": true,
+    "compatibility": "compatible",
+    "author": "Antigravity",
+    "changelog": "1.0.0: Реалізовано завантаження курсів валют відносно гривні (UAH) або долара (USD)."
+}

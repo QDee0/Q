@@ -1,0 +1,40 @@
+            {
+                "title": "🧠 2. Штучний Інтелект та Синтез (AI, STT & TTS)",
+                "color": "#a855f7",
+                "content": (
+                    "• Підтримка багатьох провайдерів LLM: Хмарні Gemini API (gemini-2.5-flash), xAI (Grok), Groq API, "
+                    "а також локальні Ollama (gemma4:e4b, gpt-oss:20b, ollama-medium, ollama-fast).\r\n"
+                    "• Локальний STT (Faster-Whisper): Офлайн розпізнавання української мови. Використовує апаратне прискорення "
+                    "відеокарти CUDA (якщо доступно) або оновлений CPU режим int8 (моделі від tiny до large-v3-turbo).\r\n"
+                    "• Хмарний Google STT: Безкоштовний швидкий розпізнавач мови через мережу без навантаження на ПК.\r\n"
+                    "• Edge-TTS Синтезатор: Асинхронне озвучення Edge API пореченнєво. Звук починає грати одразу під час генерації.\r\n"
+                    "• Звукові ефекти (SFX): Звуки Windows для індикації станів (активація, роздуми, вимкнення)."
+                )
+            },
+            {
+                "title": "📺 3. Зір та Аналіз Екрана (Vision & Screen Memory)",
+                "color": "#10b981",
+                "content": (
+                    "• Ctrl+Alt+Q (Vision Trigger): Миттєво ро делает знімок екрана з анотаціями             {
+                "title": "🎨 11. Преміум-інтерфейс Obsidian-Violet UI (v3.1)",
+                "color": "#8b5cf6",
+                "content": (
+                    "• Obsidian-Violet UI: Суцільна непрозора обсидіаново-фіолетова тема інтерфейсу із віконною рамкою Windows та можливістю вільно перетягувати/змінювати розмір вікна.\r\n"
+                    "• Повне керування пристроями: Інтегровано динамічне виявлення мікрофонів та динаміків і регулювання чутливості VAD.\r\n"
+                    "• Інтерактивні слайдери: Додано налаштування гучності голосу, підсилення мікрофона (Gain) та чутливості VAD.\r\n"
+                    "• Синхронізація налаштувань: Усі 20+ конфігураційних параметрів зберігаються в config.json та миттєво застосовуються."
+                )
+            }
+        ]
+        
+        for sec in sections:
+            card = ctk.CTkFrame(scroll_features, fg_color=self.BG_MAIN, border_width=1, border_color=self.BORDER_COLOR, corner_radius=8)
+            card.pack(fill="x", pady=6, padx=5)
+            
+            # Ліва акцентна лінія
+            accent = ctk.CTkFrame(card, width=5, corner_radius=0, fg_color=sec["color"])
+            accent.pack(side="left", fill="y")
+            
+            # Текстовий блок
+            text_container = ctk.CTkFrame(card, fg_color="transparent")
+            text_container.pack(side="left", fill="both", expand=True, padx=14, pady=10)

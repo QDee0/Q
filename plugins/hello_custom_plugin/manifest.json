@@ -1,0 +1,10 @@
+{
+    "id": "hello_custom_plugin",
+    "name": "Мій Власний Плагін 🚀",
+    "description": "Перший кастомний плагін, успішно завантажений з мого GitHub!",
+    "version": "1.0.0",
+    "enabled": true,
+    "compatibility": "compatible",
+    "author": "QDee0",
+    "changelog": "1.0.0: Перший запуск плагіна з репозиторію."
+}

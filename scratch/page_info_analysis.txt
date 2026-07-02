@@ -1,0 +1,65 @@
+Found page-info container definition:
+umn; height: 100%;">
+                    <h3 class="settings-section-title">Журнал сесії (Logs)</h3>
+                    <textarea readonly id="system-logs-area" style="flex-grow: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--green-color); font-family: monospace; font-size: 0.75rem; padding: 10px; resize: none; outline: none;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info/Help Page -->
+        <div class="content-page" id="page-info">
+            <!-- Sub tabs navigation -->
+            <div class="tab-buttons">
+                <button class="tab-btn active" id="btn-tab-help-features" onclick="switchHelpTab('features')">🚀 Функції</button>
+                <button class="tab-btn" id="btn-tab-help-commands" onclick="switchHelpTab('commands')">💬 Голосові команди</button>
+                <button class="tab-btn" id="btn-tab-help-changelog" onclick="switchHelpTab('changelog')">📜 Журнал оновлень</button>
+            </div>
+
+            <div class="settings-content" style="height: calc(100% - 40px); overflow-y: auto;">
+                <!-- Tab: Help Features -->
+                <div id="help-tab-features" class="settings-sub-page">
+                    <!-- Filled dynamically by JS -->
+                </div>
+
+                <!-- Tab: Help Commands -->
+                <div id="help-tab-commands" class="settings-sub-page" style="display: none;">
+                    <!-- Filled dynamically by JS -->
+                </div>
+
+                <!-- Tab: Help Changelog -->
+                <div id="help-tab-changelog" class="settings-sub-page" style="display: none;">
+                    <!-- Filled dynamically by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="add-chip-modal">
+        <div class="modal-content">
+            <div class="modal-title">Додати швидку команду</div>
+            <input type="text" class="modal-input" id="chip-name-input" placeholder="Назва плитки (напр., Discord)">
+            <input type="text" class="modal-input" id="chip-cmd-input" placeholder="Голосова команда для запуску">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeAddChipModal()">Скасувати</button>
+                <button class="modal-btn confirm" onclick="submitAddChip()">Створити</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="chip-context-menu">
+        <div class="context-menu-item" onclick="deleteSelectedChip()">
+            <span>🗑️</span> Видалити
+        </div>
+    </div>
+
+    <!-- Script for waveform and UI logic -->
+    <script>
+        let currentTab = 'chat';
+        let quickActions = [];
+        let selectedChipLabel = null;
+
+        // Waveform Animation variables
+        const canvas = document.getElementById('wave-canvas');
+        const ctx = canvas.getContext('2d');

@@ -1,0 +1,201 @@
+
+=================== СЕСІЯ №1 (ID: 3730384e-82bc-49e2-b3f6-544006f12471) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Відкрий файл з проектом К'Ю
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-05-23T00:48:13+02:00.
+  * > </ADDITIONAL_METADATA>
+  * > <USER_SETTINGS_CHANGE>
+  * > The user changed setting `Model Selection` from None to Gemini 3.5 Flash (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+  * ... ще 36 запитів
+Зміни:
+  * - `[app_config.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/app_config.py)`
+  * - `[gui.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/gui.py)`
+  * - `[main.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/main.py)`
+  * - `[start_q.bat](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/start_q.bat)`
+  * - `[telegram_bot.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/telegram_bot.py)`
+
+=================== СЕСІЯ №2 (ID: e70ae6d4-5d39-4a14-94e0-0a9ab6122a95) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Ти на цій системі ШІ зможеш вирішити помилки К'Ю? Чи краще підняти ліміти і програмувати далі за допомогою Геміні 3.5 флеш?
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-05-24T01:21:23+02:00.
+  * > </ADDITIONAL_METADATA>
+  * > <USER_SETTINGS_CHANGE>
+  * > The user changed setting `Model Selection` from None to Claude Sonnet 4.6 (Thinking). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+  * ... ще 99 запитів
+Зміни:
+  * - `[ai_agent.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/ai_agent.py)`
+  * - `[gui.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/gui.py)`
+  * - `[run_gui.bat](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/run_gui.bat)`
+  * - `[start_q.bat](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/start_q.bat)`
+
+=================== СЕСІЯ №3 (ID: 8c36c5fe-2986-4e81-a60b-c4643c51deff) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > К'ю в з папки "C:\Users\Ілля\.gemini\antigravity-ide\scratch\voice_assistant\start_q.bat" не запускається, виріши проблему
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-05-30T01:47:38+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Active Document: c:\Users\Ілля\.gemini\antigravity-ide\scratch\voice_assistant\ai_agent.py (LANGUAGE_PYTHON)
+  * ... ще 113 запитів
+Зміни:
+  * - `[ai_agent.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/ai_agent.py)`
+  * - `[gui.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/gui.py)`
+  * - `[start_q.bat](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/start_q.bat)`
+
+=================== СЕСІЯ №4 (ID: 196b9c62-516f-4cda-a324-1bbfbc174100) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > ШІ не дає відповіді на питання яка погода
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-05-30T02:39:53+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 8 запитів
+Зміни:
+  * *Жодних файлів коду не було змінено*
+
+=================== СЕСІЯ №5 (ID: 6ee8c90a-5e7f-4e56-bf5c-78b17f9cec07) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Не запускає деякі додатки коли кажу запустити, просто каже завдання виконано і ніяких дій не відбувається, хоча калькулятор він запускає а такі додатки як діскорд, стім, спотіфай, кс2 і тд не запускає
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-07T21:48:47+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 32 запитів
+Зміни:
+  * - `[ai_agent.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/ai_agent.py)`
+  * - `[test_keyboard.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/test_keyboard.py)`
+  * - `[test_launch.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/test_launch.py)`
+  * - `[test_verify.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/test_verify.py)`
+
+=================== СЕСІЯ №6 (ID: 23b9618d-e655-4087-a964-38d8e30e0c84) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Привіт пам'ятаєш ми робили к'ю?
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-12T07:23:47+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 674 запитів
+Зміни:
+  * - `[ai_agent.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/ai_agent.py)`
+  * - `[app_config.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/app_config.py)`
+  * - `[audio_stream_processor.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/audio_stream_processor.py)`
+  * - `[check_onnx.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/check_onnx.py)`
+  * - `[config.json](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/config.json)`
+  * - `[diagnose_mic.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/diagnose_mic.py)`
+  * - `[docker_manager.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/docker_manager.py)`
+  * - `[download_model.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/download_model.py)`
+  * ... ще 33 змін
+
+=================== СЕСІЯ №7 (ID: 031590eb-7ee4-435d-be00-d18746900165) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Привіт, пам'ятаєш ми так і не вирішили проблему з приводу того що К'Ю мене не чує, я  подумав а не може це бути із-за функції третьої особи в кімнаті?
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-14T19:20:56+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 168 запитів
+Зміни:
+  * - `[audio_stream_processor.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/audio_stream_processor.py)`
+  * - `[config.json](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/config.json)`
+  * - `[diagnose_mic.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/diagnose_mic.py)`
+  * - `[find_working_mic.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/find_working_mic.py)`
+  * - `[gui.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/gui.py)`
+  * - `[main.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/main.py)`
+
+=================== СЕСІЯ №8 (ID: 9dd104ca-eef6-4b32-8d83-8fc0686c4a5c) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Привіт, чому монітор починає глючити і допомагає тільки перезагальнювання графічної оболонки інакше комбінація клавіш shift, ctrl, win, b.
+  * > По відчуттям глюкчить так наче фпс падає до 10 к/с особливо помітно коли починаю робити якісь різкі рухи, наприклад перетаскувати іконки або ще щось
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-22T02:22:27+02:00.
+  * >
+  * > The user's current state is as follows:
+  * ... ще 24 запитів
+Зміни:
+  * *Жодних файлів коду не було змінено*
+
+=================== СЕСІЯ №9 (ID: 4497f6d3-930e-4831-8dfc-ca1bec844436) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Поясни будь ласка повну різницю RTX5060Ti та RTX5080
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-22T11:17:22+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 9 запитів
+Зміни:
+  * *Жодних файлів коду не було змінено*
+
+=================== СЕСІЯ №10 (ID: d17c71d2-d420-49e2-ac2a-b37c320fe9f1) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Подивись скільки буде коштувати ПК з такой збіркой на польских сайтах, та скажи суму в валюті злотий
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-22T11:48:18+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 23 запитів
+Зміни:
+  * *Жодних файлів коду не було змінено*
+
+=================== СЕСІЯ №11 (ID: 9c94966e-24f3-4dc7-bdab-cbc9703dbac5) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Пам'ятаєш ми розробляли К'ю?
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-23T21:07:43+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 9 запитів
+Зміни:
+  * *Жодних файлів коду не було змінено*
+
+=================== СЕСІЯ №12 (ID: f0b862a3-0671-4d41-8b16-7d7036b19d09) ===================
+Запити:
+  * - > <USER_REQUEST>
+  * > Помниш в нас була проблема з тим що К'Ю не чує мене, ти був скидав консольну команду для перевірки мікрофона, можеш написати її ще раз?
+  * > </USER_REQUEST>
+  * > <ADDITIONAL_METADATA>
+  * > The current local time is: 2026-06-23T03:46:13+02:00.
+  * >
+  * > The user's current state is as follows:
+  * > Other open documents:
+  * ... ще 1047 запитів
+Зміни:
+  * - `[ai_agent.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/ai_agent.py)`
+  * - `[apply_edits.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/apply_edits.py)`
+  * - `[apply_edits_direct.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/apply_edits_direct.py)`
+  * - `[audio_manager.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/audio_manager.py)`
+  * - `[audio_stream_processor.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/audio_stream_processor.py)`
+  * - `[check_brain_files.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/check_brain_files.py)`
+  * - `[check_differences.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/check_differences.py)`
+  * - `[check_json.py](file:///c:/Users/Ілля/.gemini/antigravity-ide/scratch/voice_assistant/check_json.py)`
+  * ... ще 53 змін

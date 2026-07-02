@@ -1,0 +1,30 @@
+Input: 'Переключи пристрій мікрофона на інший'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'мікрофон на інший'})
+
+Input: 'Перемкни мікрофон на інший'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'мікрофон на інший'})
+
+Input: 'Зміни мікрофон'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'мікрофон на інший'})
+
+Input: 'Переключи пристрій виводу на інший'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'динамік на інший'})
+
+Input: 'Перемкни пристрій відтворення на інший'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'динамік на інший'})
+
+Input: 'Зміни колонки на інші'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'динамік на інший'})
+
+Input: 'Перемкни звук на навушники'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'навушники'})
+
+Input: 'збільш гучність гри на 40'
+Result: ('audio_control', {'sub_action': 'set_volume', 'device_keyword': 'гра', 'level': 40})
+
+Input: 'вимкни звук мікрофона'
+Result: ('audio_control', {'sub_action': 'set_volume', 'device_keyword': 'мікрофон', 'level': 0})
+
+Input: 'переключи на колонки'
+Result: ('audio_control', {'action': 'audio_control', 'sub_action': 'set_device', 'device_keyword': 'колонки'})
+

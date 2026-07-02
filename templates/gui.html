@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q Assistant GUI</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f0f15;
+            --bg-sidebar: #161622;
+            --bg-card: #1c1c28;
+            --border-color: #2b2b3d;
+            --border-sidebar: #2b2b3d;
+            --accent-color: #8b5cf6; /* Violet */
+            --accent-cyan: #c084fc; /* Light Violet/Lavender */
+            --accent-hover: #7c3aed;
+            --green-color: #10b981;
+            --red-color: #ef4444;
+            --text-primary: #f8fafc;
+            --text-muted: #64748b;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            margin: 0;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 90px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0 10px 0;
+            z-index: 10;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 44px;
+            height: 44px;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 6px rgba(139, 92, 246, 0.5));
+        }
+
+        .logo-badge {
+            position: absolute;
+            top: -2px;
+            right: -6px;
+            font-size: 8px;
+            font-weight: 800;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-cyan);
+            border-radius: 4px;
+            padding: 1px 4px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+
+        .logo-sub {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+            align-items: center;
+            flex-grow: 1;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .nav-menu::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .nav-item {
+            width: 78px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .nav-item:hover {
+            color: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .nav-item.active {
+            color: #ffffff;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(0, 0, 0, 0) 75%);
+        }
+
+        .nav-item.active::before {
+            content: "";
+            width: 3px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--accent-color), var(--accent-cyan));
+            border-radius: 0 4px 4px 0;
+            position: absolute;
+            left: 0;
+        }
+
+        .nav-icon {
+            font-size: 1.05rem;
+            margin-bottom: 1px;
+            transition: transform 0.2s;
+        }
+        
+        .nav-item.active .nav-icon {
+            filter: drop-shadow(0 0 4px var(--accent-cyan));
+            transform: scale(1.05);
+        }
+
+        .nav-text {
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .sidebar-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            align-items: center;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .nav-btn-service {
+            width: 78px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            flex-shrink: 0;
+        }
+
+        .nav-btn-service:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red-color);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Main Content Container */
+        .main-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-main);
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Window Header drag zone */
+        .window-header {
+            height: 54px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background: #11111a;
+        }
+
+        .header-title-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-options-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+        
+        .header-options-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green-color);
+            box-shadow: 0 0 8px var(--green-color);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .status-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+            transform: scale(1.05);
+        }
+
+        .ctrl-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .ctrl-btn-stop:hover {
+            background: var(--red-color) !important;
+            border-color: var(--red-color) !important;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4) !important;
+        }
+
+        /* Content Pages */
+        .content-page {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+            padding: 16px 20px;
+            overflow: hidden;
+        }
+
+        .content-page.active {
+            display: flex;
+        }
+
+        /* Chat Page Specifics */
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-right: 5px;
+            margin-bottom: 8px;
+        }
+
+        /* Custom Scrollbar */
+        .chat-messages::-webkit-scrollbar,
+        .settings-content::-webkit-scrollbar,
+        .scroll-container::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .settings-content::-webkit-scrollbar-track,
+        .scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .settings-content::-webkit-scrollbar-thumb,
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            animation: slideIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .message.q {
+            align-self: flex-start;
+            background-image: linear-gradient(#151221, #151221), linear-gradient(135deg, var(--accent-color) 0%, var(--accent-cyan) 100%);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border: 2px solid transparent;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+        }
+
+        .message.system {
+            align-self: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            padding: 5px 10px;
+            border-radius: 8px;
+            max-width: 90%;
+        }
+
+        .message-sender {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .message.user .message-sender {
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        /* Quick Command Chips Row */
+        .quick-actions-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 8px 0;
+            flex-shrink: 0;
+        }
+
+        .quick-actions-row::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .quick-actions-row::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+        }
+
+        .action-chip {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-primary);
+        }
+
+        .action-chip:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(139, 92, 246, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .add-chip-btn {
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .add-chip-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Siri-like Waveform visualizer */
+        .waveform-container {
+            height: 38px;
+            width: 100%;
+            margin-bottom: 4px;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #wave-canvas {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        /* Pill Input Bar */
+        .input-bar-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 4px 6px 4px 16px;
+            gap: 10px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.25s;
+        }
+        
+        .input-bar-container:focus-within {
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-family: inherit;
+            padding: 6px 0;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .input-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-cyan) 100%);
+            border: none;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.05rem;
+            box-shadow: 0 3px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .input-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 3px 12px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Settings and other pages layout */
+        .settings-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-right: 5px;
+        }
+
+        .settings-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .settings-section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            margin-bottom: 3px;
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .settings-label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .settings-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .settings-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            outline: none;
+            min-width: 140px;
+        }
+
+        .settings-control:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Styled Switch (Toggle) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.08);
+            transition: .25s;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .btn-save-settings {
+            padding: 8px 16px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            align-self: flex-end;
+            margin-top: 6px;
+        }
+
+        .btn-save-settings:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Glassmorphic Modal Dialog */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #111118;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            width: 90%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .modal-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .modal-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.cancel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .modal-btn.cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-btn.confirm {
+            background: var(--accent-color);
+            border: none;
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Context Menu for Deleting chips */
+        .context-menu {
+            position: absolute;
+            background: #111118;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 0;
+            min-width: 110px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: none;
+        }
+
+        .context-menu-item {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: var(--red-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* RAG, Telegram & Integrations Layouts */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-mini {
+            padding: 4px 8px;
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--red-color);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-mini:hover {
+            background: var(--red-color);
+            color: white;
+        }
+
+        .btn-action-primary {
+            padding: 8px 14px;
+            background: var(--accent-color);
+            border: none;
+            color: white;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-action-secondary {
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .help-box {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            border-left: 2px solid var(--accent-color);
+        }
+
+        /* Settings sub-tabs */
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: white;
+            background: var(--accent-color);
+        }
+
+        .settings-sub-page {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Help page specific styles */
+        .help-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .help-card:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+            transform: translateY(-1px);
+        }
+        .help-card-accent {
+            width: 5px;
+            flex-shrink: 0;
+        }
+        .help-card-body {
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
+        .help-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        .help-card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .help-card-arrow {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+        .help-card.expanded .help-card-arrow {
+            transform: rotate(90deg);
+        }
+        .help-card.expanded .help-card-text {
+            display: block;
+        }
+        .help-card-text {
+            display: none;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            margin-top: 8px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+            animation: fadeIn 0.2s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .help-changelog-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .help-changelog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            margin-bottom: 4px;
+        }
+        .help-changelog-version {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        .help-changelog-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .help-changelog-details {
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        /* Mod Hub Styles */
+        .mod-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .mod-card:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .mod-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: 70%;
+        }
+        .mod-header-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mod-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .mod-version {
+            font-size: 0.7rem;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-cyan);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .mod-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        .mod-meta {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 12px;
+            margin-top: 2px;
+        }
+        .mod-author {
+            color: var(--accent-cyan);
+        }
+        .mod-compatibility {
+            font-weight: 600;
+        }
+        .mod-compatibility.compatible {
+            color: var(--green-color);
+        }
+        .mod-compatibility.incompatible {
+            color: var(--red-color);
+        }
+        .mod-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Mod Modal View Styles */
+        .mod-detail-modal {
+            max-width: 650px !important;
+            width: 90% !important;
+        }
+        .mod-code-view {
+            background: #09090d;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #d1d5db;
+            white-space: pre;
+            user-select: text;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo-container" onclick="switchPage('chat')">
+            <div class="logo-wrapper">
+                <span class="logo">Q</span>
+                <span class="logo-badge">AI</span>
+            </div>
+            <span class="logo-sub">Q Assistant</span>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" id="nav-chat" onclick="switchPage('chat')">
+                <span class="nav-icon">💬</span>
+                <span class="nav-text">Чат</span>
+            </div>
+            <div class="nav-item" id="nav-settings" onclick="switchPage('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Опції</span>
+            </div>
+            <div class="nav-item" id="nav-commands" onclick="switchPage('commands')">
+                <span class="nav-icon">⚡</span>
+                <span class="nav-text">Ярлики</span>
+            </div>
+            <div class="nav-item" id="nav-memory" onclick="switchPage('memory')">
+                <span class="nav-icon">🧠</span>
+                <span class="nav-text">Пам'ять</span>
+            </div>
+            <div class="nav-item" id="nav-rag" onclick="switchPage('rag')">
+                <span class="nav-icon">📚</span>
+                <span class="nav-text">RAG</span>
+            </div>
+            <div class="nav-item" id="nav-telegram" onclick="switchPage('telegram')">
+                <span class="nav-icon">✈️</span>
+                <span class="nav-text">TG</span>
+            </div>
+            <div class="nav-item" id="nav-integrations" onclick="switchPage('integrations')">
+                <span class="nav-icon">🔑</span>
+                <span class="nav-text">Входи</span>
+            </div>
+            <div class="nav-item" id="nav-logs" onclick="switchPage('logs')">
+                <span class="nav-icon">📜</span>
+                <span class="nav-text">Лог</span>
+            </div>
+            <div class="nav-item" id="nav-camera" onclick="switchPage('camera')">
+                <span class="nav-icon">📷</span>
+                <span class="nav-text">Камера</span>
+            </div>
+            <div class="nav-item" id="nav-mods" onclick="switchPage('mods')">
+                <span class="nav-icon">🧩</span>
+                <span class="nav-text">Моди</span>
+            </div>
+            <div class="nav-item" id="nav-info" onclick="switchPage('info')">
+                <span class="nav-icon">ℹ️</span>
+                <span class="nav-text">Інфо</span>
+            </div>
+        </div>
+        <div class="sidebar-bottom">
+            <div class="nav-btn-service" onclick="restartAssistant()" title="Перезапустити К'ю">
+                <span class="nav-icon">🔄</span>
+                <span class="nav-text">Рест</span>
+            </div>
+            <div class="nav-btn-service" onclick="exitApp()" title="Повний вихід">
+                <span class="nav-icon">❌</span>
+                <span class="nav-text">Вих</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <div class="window-header">
+            <div class="header-title-section">
+                <span class="header-title">Chat with Q Assistant</span>
+                <div class="header-options-btn" onclick="switchPage('settings')" title="Опції">•••</div>
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-text" id="status-text">Працює</span>
+            </div>
+            <div class="header-controls">
+                <div class="ctrl-btn" id="btn-toggle-active" onclick="toggleActiveState()" title="Увімкнути/Вимкнути">▶</div>
+                <div class="ctrl-btn" id="btn-toggle-gestures" onclick="toggleGestures()" title="Керування жестами">👋</div>
+                <div class="ctrl-btn" id="btn-toggle-hud" onclick="toggleHUD()" title="Вікно HUD">🔮</div>
+                <div class="ctrl-btn ctrl-btn-stop" onclick="stopActiveProcess()" title="Екстрене скидання">🛑</div>
+            </div>
+        </div>
+
+        <!-- Chat Page -->
+        <div class="content-page active" id="page-chat">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message system">
+                    <span class="message-text">Ласкаво просимо в інтерактивне меню Q Assistant. Ядро активоване.</span>
+                </div>
+            </div>
+
+            <!-- Quick Action Row -->
+            <div class="quick-actions-row" id="quick-actions-row">
+                <!-- Action chips will be generated here -->
+                <button class="add-chip-btn" onclick="openAddChipModal()">➕</button>
+            </div>
+
+            <!-- Waveform Visualizer -->
+            <div class="waveform-container">
+                <canvas id="wave-canvas"></canvas>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="input-bar-container">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Запитайте Q або введіть команду..." onkeydown="handleInputKey(event)" oninput="updateInputButton()">
+                <button class="input-btn" id="input-btn" onclick="submitInput()">🎤</button>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="content-page" id="page-settings">
+            <!-- Sub tabs navigation -->
+            <div class="tab-buttons">
+                <button class="tab-btn active" id="btn-tab-general" onclick="switchSettingsTab('general')">Основні</button>
+                <button class="tab-btn" id="btn-tab-debug" onclick="switchSettingsTab('debug')">Відладка / Чутливість</button>
+            </div>
+
+            <div class="settings-content">
+                <!-- Tab: General Settings -->
+                <div id="settings-tab-general" class="settings-sub-page">
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Основні налаштування</h3>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Імена (Wake Words)</div>
+                                <div class="settings-desc">Вейк-ворди активації (через кому)</div>
+                            </div>
+                            <input type="text" class="settings-control" id="cfg-wake-words" placeholder="напр. к'ю, кю, q">
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Гаряча клавіша активації</div>
+                                <div class="settings-desc">Швидкий виклик асистента у фоні</div>
+                            </div>
+                            <input type="text" class="settings-control" id="cfg-hotkey" value="ctrl+shift+q">
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">ШІ Модель (Engine)</div>
+                                <div class="settings-desc">Провайдер штучного інтелекту</div>
+                            </div>
+                            <select class="settings-control" id="cfg-ai-engine">
+                                <option value="gemini">Gemini Flash (Хмара)</option>
+                                <option value="grok">xAI Grok (Хмара)</option>
+                                <option value="groq">Groq API (Хмара)</option>
+                                <option value="ollama">Ollama (Локально)</option>
+                                <option value="ollama-medium">Ollama Medium</option>
+                                <option value="ollama-fast">Ollama Fast</option>
+                                <option value="gemma4:e4b">gemma4:e4b (4B)</option>
+                                <option value="gpt-oss:20b">gpt-oss:20b (20B)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Звук та Розпізнавання (STT)</h3>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Рушій розпізнавання</div>
+                                <div class="settings-desc">Вибір хмарного чи локального STT</div>
+                            </div>
+                            <select class="settings-control" id="cfg-stt" onchange="toggleWhisperConfig()">
+                                <option value="google">Google Cloud STT</option>
+                                <option value="local_whisper">Локальний Whisper</option>
+                            </select>
+                        </div>
+                        <div class="settings-row" id="whisper-model-row" style="display:none;">
+                            <div>
+                                <div class="settings-label">Розмір моделі Whisper</div>
+                                <div class="settings-desc">Більші моделі точніші, але споживають більше ресурсів</div>
+                            </div>
+                            <select class="settings-control" id="cfg-whisper-size">
+                                <option value="tiny">Tiny (швидко)</option>
+                                <option value="base">Base (збалансовано)</option>
+                                <option value="small">Small (повільніше)</option>
+                                <option value="medium">Medium</option>
+                                <option value="large-v3">Large-v3</option>
+                                <option value="large-v3-turbo">Large-v3-turbo</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Мікрофон (Введення)</div>
+                                <div class="settings-desc">Обрати активний мікрофон</div>
+                            </div>
+                            <select class="settings-control" id="cfg-input-device" style="max-width: 250px;">
+                                <option value="default">За замовчуванням (Default)</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Динамік (Виведення)</div>
+                                <div class="settings-desc">Обрати активний пристрій виводу</div>
+                            </div>
+                            <select class="settings-control" id="cfg-output-device" style="max-width: 250px;">
+                                <option value="default">За замовчуванням (Default)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Системні параметри</h3>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Запускати разом з Windows</div>
+                                <div class="settings-desc">Автозапуск при старті системи</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cfg-autostart">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Слухати при старті</div>
+                                <div class="settings-desc">Вмикати мікрофон після запуску</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cfg-auto-listen">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">FastAPI Хост та Порт</div>
+                                <div class="settings-desc">Налаштування локального сервера демона</div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" class="settings-control" id="cfg-server-host" value="0.0.0.0" style="min-width: 100px; width: 100px;">
+                                <input type="text" class="settings-control" id="cfg-server-port" value="8000" style="min-width: 70px; width: 70px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Debug / Sensitivity Settings -->
+                <div id="settings-tab-debug" class="settings-sub-page" style="display: none;">
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Додаткові функції</h3>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Зір (Vision Enabled)</div>
+                                <div class="settings-desc">Аналізувати вміст екрана (Vision LLM)</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cfg-vision">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Пісочниця Docker (Sandbox)</div>
+                                <div class="settings-desc">Ізоляція виконання Python коду</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cfg-sandbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Контекст кімнати (Третя особа)</div>
+                                <div class="settings-desc">Фоновий запис та зчитування контексту діалогу</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cfg-third-person">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Гучність та чутливість VAD</h3>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label" id="lbl-voice-volume">Гучність голосу: 100%</div>
+                                <div class="settings-desc">Гучність синтезу відповідей TTS</div>
+                            </div>
+                            <input type="range" min="0.0" max="1.0" step="0.05" class="settings-control" id="cfg-voice-volume" oninput="updateSliderLabel('voice-volume', this.value, true)" style="cursor: pointer; width: 140px; accent-color: var(--accent-color);">
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label" id="lbl-mic-gain">Підсилення мікрофона (Gain): 5.0</div>
+                                <div class="settings-desc">Програмне підсилення звуку мікрофона</div>
+                            </div>
+                            <input type="range" min="1.0" max="25.0" step="0.5" class="settings-control" id="cfg-mic-gain" oninput="updateSliderLabel('mic-gain', this.value, false)" style="cursor: pointer; width: 140px; accent-color: var(--accent-color);">
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label" id="lbl-speech-threshold">Поріг VAD (чутливість): 0.25</div>
+                                <div class="settings-desc">Чутливість локального детектора голосу</div>
+                            </div>
+                            <input type="range" min="0.05" max="0.95" step="0.05" class="settings-control" id="cfg-speech-threshold" oninput="updateSliderLabel('speech-threshold', this.value, false)" style="cursor: pointer; width: 140px; accent-color: var(--accent-color);">
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Тиша до кінця запису (сек)</div>
+                                <div class="settings-desc">Тривалість паузи для завершення диктування</div>
+                            </div>
+                            <input type="text" class="settings-control" id="cfg-pause-threshold" placeholder="0.7" style="min-width: 80px; width: 80px;">
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">Очікування команди (сек)</div>
+                                <div class="settings-desc">Час очікування додаткових фраз (follow-up)</div>
+                            </div>
+                            <input type="text" class="settings-control" id="cfg-follow-up-time" placeholder="5" style="min-width: 80px; width: 80px;">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-save-settings" onclick="saveSettings()" style="margin-top: 10px;">Зберегти налаштування</button>
+            </div>
+        </div>
+
+        <!-- Commands / Shortcuts Page -->
+        <div class="content-page" id="page-commands">
+            <div class="settings-content">
+                <!-- Shortcuts management -->
+                <div class="settings-section">
+                    <h3 class="settings-section-title">🔌 Гарячі ярлики програм</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted);">Прив'язка голосових команд для швидкого відкриття програм на ПК.</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;">
+                        <div class="settings-row">
+                            <span class="settings-label">Голосова фраза:</span>
+                            <input type="text" class="settings-control" id="shortcut-phrase-input" placeholder="напр. браузер" style="width: 60%;">
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Шлях до .exe:</span>
+                            <input type="text" class="settings-control" id="shortcut-path-input" placeholder="C:/Windows/notepad.exe" style="width: 60%;">
+                        </div>
+                        <button class="btn-action-primary" onclick="addShortcut()" style="align-self: flex-end; margin-top: 5px;">Додати / Оновити</button>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <span class="settings-label">Активні ярлики:</span>
+                        <div class="list-container scroll-container" id="shortcuts-list" style="max-height: 120px; overflow-y: auto;">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gestures info -->
+                <div class="settings-section">
+                    <h3 class="settings-section-title">👋 Безконтактні жести</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted);">Перелік жестів камери та відповідних їм системних дій.</p>
+                    <div style="font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; margin-top: 5px;" id="commands-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Memory Page -->
+        <div class="content-page" id="page-memory">
+            <div class="settings-content" style="height: 100%; display: flex; flex-direction: column; gap: 12px;">
+                <div class="settings-section" style="flex-grow: 1; display: flex; flex-direction: column; min-height: 0;">
+                    <h3 class="settings-section-title">Запам'ятовані команди</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Запам'ятовані голосові команди користувача.</p>
+                    
+                    <!-- Scrollable memory list -->
+                    <div class="scroll-container" id="memory-list" style="flex-grow: 1; overflow-y: auto; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 12px; min-height: 120px;">
+                        <!-- Filled by JS -->
+                    </div>
+                    
+                    <!-- Edit / Create Form -->
+                    <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                        <div class="settings-row">
+                            <span class="settings-label" style="width: 200px;">Оригінальна фраза:</span>
+                            <input type="text" class="settings-control" id="mem-original-text" placeholder="напр. перемкни музику в spotify на наступну" style="width: 100%;">
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label" style="width: 200px;">Ключові слова (через кому):</span>
+                            <input type="text" class="settings-control" id="mem-keywords" placeholder="спотіфай, музика, плейлист" style="width: 100%;">
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label" style="width: 200px;">Тип дії:</span>
+                            <select class="settings-control" id="mem-action-type" style="width: 100%;">
+                                <option value="powershell">powershell</option>
+                                <option value="python_exec">python_exec</option>
+                                <option value="text">text</option>
+                                <option value="change_name">change_name</option>
+                                <option value="python_skill">python_skill</option>
+                            </select>
+                        </div>
+                        <div class="settings-row" style="align-items: flex-start;">
+                            <span class="settings-label" style="width: 200px; padding-top: 6px;">Код / Payload:</span>
+                            <textarea class="settings-control" id="mem-payload" placeholder="Введіть код або текст дії..." style="width: 100%; height: 70px; font-family: monospace; resize: none;"></textarea>
+                        </div>
+                        
+                        <!-- Buttons row -->
+                        <div style="display: flex; gap: 8px; justify-content: flex-start; margin-top: 6px;">
+                            <button class="btn-action-primary" onclick="saveMemoryItem()" style="background: var(--accent-color);">Зберегти / Оновити</button>
+                            <button class="btn-action-primary" onclick="deleteMemoryItem()" style="background: var(--red-color);">Видалити</button>
+                            <button class="btn-action-secondary" onclick="clearMemoryForm()">Очистити форму</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RAG Knowledge Base Page -->
+        <div class="content-page" id="page-rag">
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h3 class="settings-section-title">📚 База Знань RAG</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted);">Аналіз та читання документів. Файли використовуються асистентом для пошуку відповідей.</p>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 5px;">
+                        <button class="btn-action-primary" onclick="addRagDocument()">➕ Додати документ (PDF, DOCX, TXT)</button>
+                        <button class="btn-action-secondary" onclick="refreshRagList()">🔄 Оновити</button>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <span class="settings-label">Завантажені документи:</span>
+                        <div class="list-container scroll-container" id="rag-files-list" style="max-height: 250px; overflow-y: auto;">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telegram Bot Control Page -->
+        <div class="content-page" id="page-telegram">
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h3 class="settings-section-title">✈️ Керування через Telegram Bot</h3>
+                    
+                    <div class="settings-row" style="margin-top: 5px;">
+                        <div>
+                            <div class="settings-label">Telegram Керування</div>
+                            <div class="settings-desc">Увімкнути віддалений доступ через бот</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="tg-enabled-switch">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 5px;">
+                        <span class="settings-label">HTTP API Токен бота (від @BotFather):</span>
+                        <input type="text" class="modal-input" id="tg-token-input" placeholder="Введіть ваш Bot Token...">
+                        <button class="btn-action-primary" onclick="saveTelegramSettings()" style="align-self: flex-start; margin-top: 5px;">💾 Зберегти налаштування Telegram</button>
+                    </div>
+
+                    <div style="background: rgba(139, 92, 246, 0.05); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <div>
+                            <div class="settings-label" id="tg-key-label" style="color: var(--accent-cyan); font-weight: bold;">Ключ підключення: Q-XXXXXX</div>
+                            <div class="settings-desc">Надішліть боту /auth з цим ключем</div>
+                        </div>
+                        <button class="btn-action-secondary" onclick="regenerateTelegramKey()" style="padding: 6px 12px; font-size: 0.75rem;">🔄 Оновити ключ</button>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <span class="settings-label">Спарені акаунти (Authorized Chats):</span>
+                        <div class="list-container scroll-container" id="tg-devices-list" style="max-height: 100px; overflow-y: auto;">
+                            <!-- Filled by JS -->
+                        </div>
+                        <button class="btn-action-primary" onclick="resetAllTelegramDevices()" style="background: var(--red-color); margin-top: 10px; font-size: 0.78rem; padding: 6px 12px;">❌ Скинути всі підключення</button>
+                    </div>
+
+                    <div class="help-box" style="margin-top: 10px;">
+                        💡 <strong>Інструкція:</strong><br>
+                        1. Створіть бота в Telegram через @BotFather.<br>
+                        2. Скопіюйте Bot Token у поле вище та натисніть "Зберегти".<br>
+                        3. Знайдіть свого бота в Telegram, натисніть /start та відправте: <code>/auth &lt;ваш_ключ&gt;</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integrations Page -->
+        <div class="content-page" id="page-integrations">
+            <div class="settings-content">
+                <!-- Gmail Integrations -->
+                <div class="settings-section">
+                    <h3 class="settings-section-title">📧 Інтеграція Gmail (SMTP / IMAP)</h3>
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;">
+                        <div class="settings-row">
+                            <span class="settings-label">Gmail Email:</span>
+                            <input type="text" class="settings-control" id="gmail-user-input" placeholder="yourname@gmail.com" style="width: 60%;">
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Пароль додатку:</span>
+                            <input type="password" class="settings-control" id="gmail-pass-input" placeholder="16-значний пароль..." style="width: 60%;">
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 5px;">
+                            <button class="btn-action-secondary" onclick="testGmailSmtp()" style="font-size: 0.75rem; padding: 6px 12px;">Тест SMTP</button>
+                            <button class="btn-action-secondary" onclick="testGmailImap()" style="font-size: 0.75rem; padding: 6px 12px;">Тест IMAP</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discord Integrations -->
+                <div class="settings-section">
+                    <h3 class="settings-section-title">💬 Інтеграція Discord Webhook</h3>
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;">
+                        <div class="settings-row">
+                            <span class="settings-label">Webhook URL:</span>
+                            <input type="text" class="settings-control" id="discord-url-input" placeholder="https://discord.com/api/webhooks/..." style="width: 60%;">
+                        </div>
+                        <button class="btn-action-secondary" onclick="testDiscordWebhook()" style="font-size: 0.75rem; padding: 6px 12px; align-self: flex-start;">Тест Discord Webhook</button>
+                    </div>
+                </div>
+
+                <div id="integrations-status-lbl" style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: bold; margin-left: 5px;"></div>
+                
+                <button class="btn-action-primary" onclick="saveIntegrationsSettings()" style="align-self: flex-start;">💾 Зберегти налаштування інтеграцій</button>
+            </div>
+        </div>
+
+        <!-- Logs Page -->
+        <div class="content-page" id="page-logs">
+            <div class="settings-content" style="height: 100%;">
+                <div class="settings-section" style="flex-grow: 1; display: flex; flex-direction: column; height: 100%;">
+                    <h3 class="settings-section-title">Журнал сесії (Logs)</h3>
+                    <textarea readonly id="system-logs-area" style="flex-grow: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--green-color); font-family: monospace; font-size: 0.75rem; padding: 10px; resize: none; outline: none;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Page -->
+        <div class="content-page" id="page-camera">
+            <div class="settings-content" style="height: 100%; display: flex; flex-direction: column; gap: 12px;">
+                <div class="settings-section" style="flex-grow: 1; display: flex; flex-direction: column; min-height: 0;">
+                    <h3 class="settings-section-title">📷 Відеопотік та Віртуальна клавіатура</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Керування веб-камерою, розпізнавання жестів та друк за допомогою віртуальної клавіатури.</p>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-shrink: 0; align-items: center; flex-wrap: wrap;">
+                        <button class="btn-action-primary" id="btn-camera-stream" onclick="toggleCameraStream()">Увімкнути трансляцію</button>
+                        
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span class="settings-label">Клавіатура:</span>
+                            <label class="switch">
+                                <input type="checkbox" id="camera-keyboard-switch" onchange="toggleVirtualKeyboard(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span class="settings-label">Дебаг:</span>
+                            <label class="switch">
+                                <input type="checkbox" id="camera-debug-switch" onchange="toggleCameraDebug(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <select class="settings-control" id="camera-keyboard-mode" onchange="setKeyboardMode(this.value)" style="min-width: 120px;">
+                            <option value="desk">На столі (Паперова)</option>
+                            <option value="air">У повітрі (Наекранна)</option>
+                        </select>
+
+                        <button class="btn-action-secondary" id="btn-camera-calibrate" onclick="startCameraCalibration()">Калібрувати кути</button>
+                    </div>
+
+                    <!-- Відео-вікно -->
+                    <div style="flex-grow: 1; display: flex; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: relative; min-height: 200px;">
+                        <img id="camera-frame-img" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
+                        <div id="camera-fallback-msg" style="color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 20px;">
+                            Трансляція камери вимкнена. Натисніть "Увімкнути трансляцію" для запуску.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 👋 Власні користувацькі жести -->
+                <div class="settings-section" style="flex-shrink: 0;" id="camera-custom-gestures-section">
+                    <h3 class="settings-section-title">👋 Власні користувацькі жести (Custom Gestures)</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Записуйте власні жести перед веб-камерою без програмування та призначайте їм команди К'ю або гарячі клавіші Windows.</p>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-end; flex-wrap: wrap; background: rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="settings-label" style="font-size: 0.75rem;">Назва жесту:</span>
+                            <input type="text" class="settings-control" id="custom-gesture-name" placeholder="напр. Окей, Вікторія" style="width: 140px; height: 32px; padding: 4px 8px; font-size: 0.8rem;">
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="settings-label" style="font-size: 0.75rem;">Дія:</span>
+                            <select class="settings-control" id="custom-gesture-action-type" onchange="onCustomGestureActionTypeChange(this.value)" style="width: 150px; height: 32px; padding: 4px; font-size: 0.8rem;">
+                                <option value="voice">🗣️ Голосу команда</option>
+                                <option value="key">⌨️ Гаряча клавіша</option>
+                            </select>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="settings-label" style="font-size: 0.75rem;">Значення дії:</span>
+                            <input type="text" class="settings-control" id="custom-gesture-action-value" placeholder="напр. очистити чат" style="width: 200px; height: 32px; padding: 4px 8px; font-size: 0.8rem;">
+                        </div>
+                        
+                        <button class="btn-action-primary" id="btn-record-gesture" onclick="triggerRecordGesture()" style="height: 32px; display: flex; align-items: center; gap: 4px; padding: 6px 12px;">📸 Зафіксувати жест</button>
+                    </div>
+
+                    <!-- Таблиця збережених жестів -->
+                    <div style="max-height: 180px; overflow-y: auto; background: rgba(0,0,0,0.15); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-color); background: rgba(255,255,255,0.02);">
+                                    <th style="padding: 8px 12px; color: var(--text-muted);">Назва жесту</th>
+                                    <th style="padding: 8px 12px; color: var(--text-muted);">Дія</th>
+                                    <th style="padding: 8px 12px; color: var(--text-muted);">Значення дії</th>
+                                    <th style="padding: 8px 12px; text-align: center; color: var(--text-muted); width: 80px;">Видалити</th>
+                                </tr>
+                            </thead>
+                            <tbody id="custom-gestures-table-body">
+                                <tr>
+                                    <td colspan="4" style="padding: 15px; text-align: center; color: var(--text-muted);">Завантаження жестів...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="settings-section" style="flex-shrink: 0;" id="camera-instructions-section">
+                    <h3 class="settings-section-title">💡 Інструкція користувача</h3>
+                    <div id="camera-instructions-text" style="font-size: 0.78rem; line-height: 1.45; color: var(--text-muted);">
+                        Оберіть режим клавіатури. 
+                        Для режиму <strong>На столі</strong> необхідно спочатку провести калібрування 4-х кутів вашої робочої поверхні.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mods Hub Page -->
+        <div class="content-page" id="page-mods">
+            <div class="settings-content" style="height: 100%; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;">
+                <div class="settings-section" style="flex-grow: 1; display: flex; flex-direction: column; min-height: 0;">
+                    <h3 class="settings-section-title">🧩 Q Mod Hub</h3>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Керування локальними плагінами та рекомендованими модифікаціями для К'ю в один клік.</p>
+                    
+                    <!-- Monitored Sources Section -->
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                            <span class="settings-label" style="font-size: 0.88rem; font-weight: 600; color: var(--accent-cyan); display: flex; align-items: center; gap: 4px;">📁 Джерела плагінів GitHub (Моніторинг)</span>
+                            <span id="github-status-badge" style="font-size: 0.7rem; padding: 3px 6px; border-radius: 6px; font-weight: bold; color: var(--text-muted); background: rgba(255,255,255,0.05); border: 1px solid var(--border-color);">
+                                ⏳ Оновлення...
+                            </span>
+                        </div>
+                        
+                        <!-- List of monitored repos -->
+                        <div id="monitored-repos-list" style="display: flex; flex-direction: column; gap: 4px; padding: 6px; background: rgba(0,0,0,0.15); border-radius: 6px; max-height: 120px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.03);">
+                            <!-- Filled dynamically by JS -->
+                        </div>
+
+                        <!-- Add monitored repo form -->
+                        <div style="display: flex; gap: 8px; align-items: center; margin-top: 2px;">
+                            <input type="text" class="settings-control" id="mod-github-repo-input" placeholder="Додати репозиторій (напр. owner/repo)" style="flex-grow: 1; font-size: 0.75rem; padding: 6px 10px; height: 28px; background: rgba(0,0,0,0.2);">
+                            <button class="btn-action-primary" onclick="addMonitoredRepo()" style="padding: 6px 12px; font-size: 0.75rem; white-space: nowrap; height: 28px; line-height: 1; display: flex; align-items: center; justify-content: center; background: var(--accent-color);">➕ Додати джерело</button>
+                        </div>
+                    </div>
+
+                    <!-- Search & Install External Plugins Section -->
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;">
+                        <span class="settings-label" style="font-size: 0.88rem; font-weight: 600; color: var(--accent-cyan); display: flex; align-items: center; gap: 4px;">🔍 Пошук та встановлення плагінів розробників</span>
+                        
+                        <!-- Search row -->
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="text" class="settings-control" id="mod-search-input" placeholder="Введіть ключове слово для пошуку (напр., timer, assistant)..." style="flex-grow: 1; font-size: 0.75rem; padding: 6px 10px; height: 28px; background: rgba(0,0,0,0.2);" onkeypress="if(event.key === 'Enter') searchExternalPlugins()">
+                            <button class="btn-action-primary" onclick="searchExternalPlugins()" style="padding: 6px 12px; font-size: 0.75rem; white-space: nowrap; height: 28px; line-height: 1; display: flex; align-items: center; justify-content: center; background: var(--accent-color);">Пошук на GitHub</button>
+                        </div>
+                        
+                        <!-- Direct install row -->
+                        <div style="display: flex; gap: 8px; align-items: center; margin-top: 2px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); min-width: 140px;">Пряме встановлення:</span>
+                            <input type="text" class="settings-control" id="mod-direct-repo-input" placeholder="напр., username/q-plugin-timer" style="flex-grow: 1; font-size: 0.75rem; padding: 6px 10px; height: 28px; background: rgba(0,0,0,0.2);">
+                            <button class="btn-action-primary" onclick="installDirectPlugin()" style="padding: 6px 12px; font-size: 0.75rem; white-space: nowrap; height: 28px; line-height: 1; display: flex; align-items: center; justify-content: center; background: var(--green-color);">Встановити</button>
+                        </div>
+
+                        <!-- Search results container -->
+                        <div id="search-results-container" style="display: none; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
+                            <span class="settings-label" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Результати пошуку:</span>
+                            <div id="search-results-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; padding-right: 4px;">
+                                <!-- Filled dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <span class="settings-label" style="font-size: 0.9rem; font-weight: 600; color: var(--accent-cyan);">Встановлені моди</span>
+                        <div id="installed-mods-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <span class="settings-label" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">Рекомендовані моди (Доступно для встановлення)</span>
+                        <div id="recommended-mods-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info/Help Page -->
+        <div class="content-page" id="page-info">
+            <!-- Sub tabs navigation -->
+            <div class="tab-buttons">
+                <button class="tab-btn active" id="btn-tab-help-features" onclick="switchHelpTab('features')">🚀 Функції</button>
+                <button class="tab-btn" id="btn-tab-help-commands" onclick="switchHelpTab('commands')">💬 Голосові команди</button>
+                <button class="tab-btn" id="btn-tab-help-changelog" onclick="switchHelpTab('changelog')">📜 Журнал оновлень</button>
+            </div>
+
+            <div class="settings-content" style="height: calc(100% - 40px); overflow-y: auto;">
+                <!-- Tab: Help Features -->
+                <div id="help-tab-features" class="settings-sub-page">
+                    <!-- Filled dynamically by JS -->
+                </div>
+
+                <!-- Tab: Help Commands -->
+                <div id="help-tab-commands" class="settings-sub-page" style="display: none;">
+                    <!-- Filled dynamically by JS -->
+                </div>
+
+                <!-- Tab: Help Changelog -->
+                <div id="help-tab-changelog" class="settings-sub-page" style="display: none;">
+                    <!-- Filled dynamically by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="add-chip-modal">
+        <div class="modal-content">
+            <div class="modal-title">Додати швидку команду</div>
+            <input type="text" class="modal-input" id="chip-name-input" placeholder="Назва плитки (напр., Discord)">
+            <input type="text" class="modal-input" id="chip-cmd-input" placeholder="Голосова команда для запуску">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeAddChipModal()">Скасувати</button>
+                <button class="modal-btn confirm" onclick="submitAddChip()">Створити</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mod Detail Modal -->
+    <div class="modal" id="mod-detail-modal">
+        <div class="modal-content mod-detail-modal">
+            <div class="modal-title" id="mod-modal-title" style="font-size: 1.1rem; color: var(--accent-cyan);">Назва плагіна</div>
+            
+            <div class="tab-buttons" style="margin-top: 5px;">
+                <button class="tab-btn active" id="btn-mod-tab-details" onclick="switchModModalTab('details')">Деталі</button>
+                <button class="tab-btn" id="btn-mod-tab-code" onclick="switchModModalTab('code')">Вихідний код</button>
+                <button class="tab-btn" id="btn-mod-tab-changelog" onclick="switchModModalTab('changelog')">Журнал змін</button>
+            </div>
+            
+            <!-- Tab Details -->
+            <div id="mod-modal-tab-details" class="settings-sub-page">
+                <p id="mod-modal-desc" style="font-size: 0.82rem; line-height: 1.45; color: var(--text-primary); margin-bottom: 8px;">Опис плагіна...</p>
+                <div style="display: flex; flex-direction: column; gap: 4px; background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Версія:</span> <strong id="mod-modal-version">1.0.0</strong></div>
+                    <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Автор:</span> <strong id="mod-modal-author" style="color: var(--accent-cyan);">Antigravity</strong></div>
+                    <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Сумісність:</span> <strong id="mod-modal-compatibility" class="compatible">Сумісний</strong></div>
+                </div>
+            </div>
+            
+            <!-- Tab Code -->
+            <div id="mod-modal-tab-code" class="settings-sub-page" style="display: none;">
+                <pre class="mod-code-view" id="mod-modal-code"># Код плагіна</pre>
+            </div>
+            
+            <!-- Tab Changelog -->
+            <div id="mod-modal-tab-changelog" class="settings-sub-page" style="display: none;">
+                <p id="mod-modal-changelog" style="font-size: 0.8rem; line-height: 1.45; color: var(--text-primary); white-space: pre-line;">Журнал змін...</p>
+            </div>
+            
+            <div class="modal-buttons" style="margin-top: 10px;">
+                <button class="modal-btn cancel" onclick="closeModDetailModal()" style="padding: 8px 16px;">Закрити</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="chip-context-menu">
+        <div class="context-menu-item" onclick="deleteSelectedChip()">
+            <span>🗑️</span> Видалити
+        </div>
+    </div>
+
+    <!-- Script for waveform and UI logic -->
+    <script>
+        let currentTab = 'chat';
+        let quickActions = [];
+        let selectedChipLabel = null;
+
+        // Waveform Animation variables
+        const canvas = document.getElementById('wave-canvas');
+        const ctx = canvas.getContext('2d');
+        let waveState = 'idle'; // idle, listening, thinking, speaking
+        let animationFrameId = null;
+        let phase = 0;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 100);
+
+        function drawWave() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            phase += 0.05;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+
+            if (waveState === 'idle') {
+                // Flat line
+                ctx.beginPath();
+                ctx.moveTo(0, centerY);
+                ctx.lineTo(width, centerY);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (waveState === 'listening') {
+                // Neon cyan/purple waves with glow
+                drawSineWave(phase, 1.2, 8, 'rgba(0, 242, 254, 0.5)', 'rgba(127, 0, 255, 0.4)', 2.5);
+                drawSineWave(phase + 1, 0.8, 12, 'rgba(0, 242, 254, 0.3)', 'rgba(0, 242, 254, 0.5)', 2);
+                drawSineWave(phase + 2, 1.5, 6, 'rgba(127, 0, 255, 0.4)', 'rgba(0, 242, 254, 0.2)', 1.5);
+            } else if (waveState === 'thinking') {
+                // Pulsing cyan waves
+                let pulse = Math.abs(Math.sin(phase * 1.5)) * 10 + 2;
+                drawSineWave(phase * 2, 0.5, pulse, 'rgba(0, 242, 254, 0.5)', 'rgba(16, 185, 129, 0.3)', 2.5);
+                drawSineWave(-phase * 1.5, 0.8, pulse / 1.5, 'rgba(16, 185, 129, 0.4)', 'rgba(0, 242, 254, 0.2)', 2);
+            } else if (waveState === 'speaking') {
+                // High amplitude pink/purple waves
+                drawSineWave(phase * 2.5, 2.0, 18, 'rgba(236, 72, 153, 0.6)', 'rgba(127, 0, 255, 0.5)', 3.5);
+                drawSineWave(phase * 1.8 + 1, 1.5, 14, 'rgba(127, 0, 255, 0.5)', 'rgba(236, 72, 153, 0.4)', 2.5);
+                drawSineWave(phase * 3.0 + 2, 2.5, 10, 'rgba(219, 39, 119, 0.4)', 'rgba(127, 0, 255, 0.3)', 2);
+            }
+
+            animationFrameId = requestAnimationFrame(drawWave);
+        }
+
+        function drawSineWave(phaseOffset, frequencyScale, amplitude, color1, color2, lineWidth) {
+            ctx.beginPath();
+            const width = canvas.width;
+            const centerY = canvas.height / 2;
+
+            for (let x = 0; x < width; x++) {
+                // Fade out amplitude near boundaries
+                let fade = Math.sin((x / width) * Math.PI);
+                let y = centerY + Math.sin(x * 0.015 * frequencyScale + phaseOffset) * amplitude * fade;
+                
+                if (x === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            let grad = ctx.createLinearGradient(0, 0, width, 0);
+            grad.addColorStop(0, color1);
+            grad.addColorStop(1, color2);
+            
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = lineWidth;
+            
+            // Add subtle glow
+            ctx.shadowColor = color1;
+            ctx.shadowBlur = 6;
+            ctx.stroke();
+            ctx.shadowBlur = 0; // reset
+        }
+
+        // Start wave animation
+        drawWave();
+
+        function setWaveState(state) {
+            waveState = state;
+        }
+
+        // UI Tabs/Pages switching
+        function switchPage(pageId) {
+            if (currentTab === 'camera' && pageId !== 'camera') {
+                stopCameraStreamExplicitly();
+            }
+
+            document.querySelectorAll('.content-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('nav-' + pageId).classList.add('active');
+            currentTab = pageId;
+
+            if (pageId === 'logs') {
+                // Scroll logs textarea to bottom
+                setTimeout(() => {
+                    const l = document.getElementById('system-logs-area');
+                    l.scrollTop = l.scrollHeight;
+                }, 50);
+            }
+        }
+
+        // Handle enter key in input bar
+        function handleInputKey(event) {
+            if (event.key === 'Enter') {
+                submitInput();
+            }
+        }
+
+        function updateInputButton() {
+            const input = document.getElementById('chat-input');
+            const btn = document.getElementById('input-btn');
+            if (input.value.trim() !== "") {
+                btn.innerHTML = "✈️";
+                btn.style.background = "linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-color) 100%)";
+            } else {
+                btn.innerHTML = "🎤";
+                btn.style.background = "linear-gradient(135deg, var(--accent-color) 0%, var(--accent-cyan) 100%)";
+            }
+        }
+
+        function submitInput() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if (val !== "") {
+                // Send text command
+                addChatMessage("Ви", val, "user");
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.send_command(val);
+                }
+                input.value = "";
+                updateInputButton();
+            } else {
+                // Microphone click
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.trigger_mic();
+                }
+            }
+        }
+
+        function addChatMessage(sender, text, msgType) {
+            const msgs = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `message ${msgType}`;
+            
+            let senderHtml = "";
+            if (msgType !== 'system') {
+                senderHtml = `<div class="message-sender">${sender}</div>`;
+            }
+
+            div.innerHTML = `${senderHtml}<span class="message-text">${text}</span>`;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        // Controls functions call python backend
+        function toggleActiveState() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.toggle_active_state();
+            }
+        }
+
+        function toggleGestures() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.toggle_gestures();
+            }
+        }
+
+        function toggleHUD() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.toggle_hud();
+            }
+        }
+
+        function stopActiveProcess() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.stop_active_process();
+            }
+        }
+
+        function restartAssistant() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.restart_assistant();
+            }
+        }
+
+        function exitApp() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.exit_app();
+            }
+        }
+
+        // Chip logic
+        function loadChips(chips) {
+            quickActions = chips;
+            renderChips();
+        }
+
+        function renderChips() {
+            const container = document.getElementById('quick-actions-row');
+            
+            // Remove previous action chips (keep add button)
+            const addBtn = container.querySelector('.add-chip-btn');
+            container.innerHTML = "";
+            
+            quickActions.forEach(chip => {
+                const btn = document.createElement('button');
+                btn.className = "action-chip";
+                btn.innerHTML = chip.label;
+                btn.onclick = () => runChipCommand(chip.command);
+                btn.oncontextmenu = (e) => showChipContextMenu(e, chip.label);
+                container.appendChild(btn);
+            });
+            
+            container.appendChild(addBtn);
+        }
+
+        function runChipCommand(cmd) {
+            addChatMessage("Ви", cmd, "user");
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.send_command(cmd);
+            }
+        }
+
+        // Add chip modal
+        function openAddChipModal() {
+            document.getElementById('add-chip-modal').style.display = 'flex';
+        }
+
+        function closeAddChipModal() {
+            document.getElementById('add-chip-modal').style.display = 'none';
+            document.getElementById('chip-name-input').value = "";
+            document.getElementById('chip-cmd-input').value = "";
+        }
+
+        function submitAddChip() {
+            const name = document.getElementById('chip-name-input').value.trim();
+            const cmd = document.getElementById('chip-cmd-input').value.trim();
+            if (name !== "" && cmd !== "") {
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.add_quick_action(name, cmd);
+                }
+                closeAddChipModal();
+            }
+        }
+
+        // Context menu for delete
+        function showChipContextMenu(e, label) {
+            e.preventDefault();
+            selectedChipLabel = label;
+            const menu = document.getElementById('chip-context-menu');
+            menu.style.left = `${e.clientX}px`;
+            menu.style.top = `${e.clientY}px`;
+            menu.style.display = 'block';
+
+            // Hide on click outside
+            document.addEventListener('click', hideChipContextMenu);
+        }
+
+        function hideChipContextMenu() {
+            document.getElementById('chip-context-menu').style.display = 'none';
+            document.removeEventListener('click', hideChipContextMenu);
+        }
+
+        function deleteSelectedChip() {
+            if (selectedChipLabel && window.pywebview && window.pywebview.api) {
+                window.pywebview.api.remove_quick_action(selectedChipLabel);
+            }
+            hideChipContextMenu();
+        }
+
+        // Settings actions
+        let loadedConfig = {};
+
+        function switchSettingsTab(tabId) {
+            document.querySelectorAll('.settings-sub-page').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('settings-tab-' + tabId).style.display = 'flex';
+            document.getElementById('btn-tab-' + tabId).classList.add('active');
+        }
+
+        function updateSliderLabel(id, val, isPercent) {
+            const lbl = document.getElementById('lbl-' + id);
+            if (!lbl) return;
+            if (isPercent) {
+                lbl.innerText = lbl.innerText.split(':')[0] + ': ' + Math.round(val * 100) + '%';
+            } else {
+                lbl.innerText = lbl.innerText.split(':')[0] + ': ' + parseFloat(val).toFixed(2);
+            }
+        }
+
+        function loadSettings(config, inputDevs, outputDevs) {
+            loadedConfig = config;
+
+            // Fill input devices select list
+            const inputSelect = document.getElementById('cfg-input-device');
+            if (inputSelect && inputDevs) {
+                inputSelect.innerHTML = '';
+                inputDevs.forEach(dev => {
+                    const opt = document.createElement('option');
+                    opt.value = dev;
+                    opt.innerText = dev;
+                    inputSelect.appendChild(opt);
+                });
+                inputSelect.value = config.input_device || 'default';
+            }
+
+            // Fill output devices select list
+            const outputSelect = document.getElementById('cfg-output-device');
+            if (outputSelect && outputDevs) {
+                outputSelect.innerHTML = '';
+                outputDevs.forEach(dev => {
+                    const opt = document.createElement('option');
+                    opt.value = dev;
+                    opt.innerText = dev;
+                    outputSelect.appendChild(opt);
+                });
+                outputSelect.value = config.output_device || 'default';
+            }
+
+            document.getElementById('cfg-wake-words').value = (config.wake_words || []).join(', ');
+            document.getElementById('cfg-hotkey').value = config.hotkey || 'ctrl+shift+q';
+            document.getElementById('cfg-ai-engine').value = config.ai_engine || 'gemini';
+            document.getElementById('cfg-stt').value = config.stt_engine || 'google';
+            document.getElementById('cfg-whisper-size').value = config.whisper_model_size || 'base';
+            document.getElementById('cfg-autostart').checked = config.autostart || false;
+            document.getElementById('cfg-auto-listen').checked = config.auto_listen || false;
+            document.getElementById('cfg-server-host').value = config.server_host || '0.0.0.0';
+            document.getElementById('cfg-server-port').value = config.server_port || 8000;
+            
+            document.getElementById('cfg-vision').checked = config.vision_enabled || false;
+            document.getElementById('cfg-sandbox').checked = config.sandbox_enabled || false;
+            document.getElementById('cfg-third-person').checked = config.third_person_enabled || false;
+
+            document.getElementById('cfg-voice-volume').value = config.voice_volume !== undefined ? config.voice_volume : 1.0;
+            document.getElementById('cfg-mic-gain').value = config.mic_gain !== undefined ? config.mic_gain : 5.0;
+            document.getElementById('cfg-speech-threshold').value = config.speech_threshold !== undefined ? config.speech_threshold : 0.25;
+            document.getElementById('cfg-pause-threshold').value = config.pause_threshold !== undefined ? config.pause_threshold : 0.7;
+            document.getElementById('cfg-follow-up-time').value = config.follow_up_time !== undefined ? config.follow_up_time : 5;
+
+            // Update sliders text representations
+            updateSliderLabel('voice-volume', document.getElementById('cfg-voice-volume').value, true);
+            updateSliderLabel('mic-gain', document.getElementById('cfg-mic-gain').value, false);
+            updateSliderLabel('speech-threshold', document.getElementById('cfg-speech-threshold').value, false);
+            
+            toggleWhisperConfig();
+        }
+
+        function toggleWhisperConfig() {
+            const stt = document.getElementById('cfg-stt').value;
+            const row = document.getElementById('whisper-model-row');
+            if (stt === 'local_whisper') {
+                row.style.display = 'flex';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+
+        function saveSettings() {
+            const cfg = {
+                ...loadedConfig,
+                wake_words: document.getElementById('cfg-wake-words').value,
+                hotkey: document.getElementById('cfg-hotkey').value,
+                ai_engine: document.getElementById('cfg-ai-engine').value,
+                stt_engine: document.getElementById('cfg-stt').value,
+                whisper_model_size: document.getElementById('cfg-whisper-size').value,
+                input_device: document.getElementById('cfg-input-device').value,
+                output_device: document.getElementById('cfg-output-device').value,
+                autostart: document.getElementById('cfg-autostart').checked,
+                auto_listen: document.getElementById('cfg-auto-listen').checked,
+                server_host: document.getElementById('cfg-server-host').value,
+                server_port: document.getElementById('cfg-server-port').value,
+                vision_enabled: document.getElementById('cfg-vision').checked,
+                sandbox_enabled: document.getElementById('cfg-sandbox').checked,
+                third_person_enabled: document.getElementById('cfg-third-person').checked,
+                voice_volume: parseFloat(document.getElementById('cfg-voice-volume').value),
+                mic_gain: parseFloat(document.getElementById('cfg-mic-gain').value),
+                speech_threshold: parseFloat(document.getElementById('cfg-speech-threshold').value),
+                pause_threshold: parseFloat(document.getElementById('cfg-pause-threshold').value),
+                follow_up_time: parseInt(document.getElementById('cfg-follow-up-time').value)
+            };
+            
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.save_config(JSON.stringify(cfg));
+            }
+        }
+
+        // Append logs
+        function updateLogs(text) {
+            const l = document.getElementById('system-logs-area');
+            l.value = text;
+            if (currentTab === 'logs') {
+                l.scrollTop = l.scrollHeight;
+            }
+        }
+
+        // Update assistant controls UI state from backend
+        function updateControlsState(active, gestures, hud) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const btnActive = document.getElementById('btn-toggle-active');
+            const btnGestures = document.getElementById('btn-toggle-gestures');
+            const btnHud = document.getElementById('btn-toggle-hud');
+
+            if (active) {
+                dot.style.background = 'var(--green-color)';
+                dot.style.boxShadow = '0 0 10px var(--green-color)';
+                text.innerText = 'Працює';
+                btnActive.innerHTML = '⏸';
+                btnActive.classList.add('active');
+            } else {
+                dot.style.background = 'var(--red-color)';
+                dot.style.boxShadow = '0 0 10px var(--red-color)';
+                text.innerText = 'Вимкнено';
+                btnActive.innerHTML = '▶';
+                btnActive.classList.remove('active');
+            }
+
+            if (gestures) {
+                btnGestures.classList.add('active');
+            } else {
+                btnGestures.classList.remove('active');
+            }
+
+            if (hud) {
+                btnHud.classList.add('active');
+            } else {
+                btnHud.classList.remove('active');
+            }
+        }
+
+        // Fill dynamic lists (commands & memory)
+        function loadCommandsList(cmds) {
+            const container = document.getElementById('commands-list');
+            container.innerHTML = "";
+            cmds.forEach(item => {
+                const div = document.createElement('div');
+                div.style.padding = '8px';
+                div.style.background = 'rgba(0, 0, 0, 0.15)';
+                div.style.borderRadius = '8px';
+                div.innerHTML = `<strong>${item.gesture}:</strong> ${item.action}`;
+                container.appendChild(div);
+            });
+        }
+
+        // --- Custom Gestures Functions ---
+        function loadCustomGesturesList(gestures) {
+            const tbody = document.getElementById('custom-gestures-table-body');
+            tbody.innerHTML = "";
+            if (!gestures || gestures.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="padding: 15px; text-align: center; color: var(--text-muted);">Користувацькі жести відсутні. Запишіть новий жест вище!</td></tr>`;
+                return;
+            }
+            gestures.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid var(--border-color)';
+                const actionText = item.action_type === 'voice' ? '🗣️ Голосу команда' : '⌨️ Гаряча клавіша';
+                tr.innerHTML = `
+                    <td style="padding: 8px 12px; font-weight: 600; color: var(--text-color);">${item.name}</td>
+                    <td style="padding: 8px 12px; color: var(--accent-cyan);">${actionText}</td>
+                    <td style="padding: 8px 12px; font-family: monospace;">${item.action_value}</td>
+                    <td style="padding: 8px 12px; text-align: center;">
+                        <button onclick="deleteCustomGesture('${item.name}')" style="background: none; border: none; cursor: pointer; color: #ef4444; font-size: 0.95rem; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1.0)'">❌</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteCustomGesture(name) {
+            if (confirm(`Ви дійсно бажаєте видалити користувацький жест "${name}"?`)) {
+                pywebview.api.delete_custom_gesture(name).then(res => {
+                    if (res && res.success) {
+                        loadCustomGesturesList(res.gestures);
+                    } else {
+                        alert("Помилка видалення жесту: " + (res ? res.msg : "Невідома помилка"));
+                    }
+                });
+            }
+        }
+
+        function triggerRecordGesture() {
+            const name = document.getElementById('custom-gesture-name').value.trim();
+            const actionType = document.getElementById('custom-gesture-action-type').value;
+            const actionValue = document.getElementById('custom-gesture-action-value').value.trim();
+
+            if (!name) {
+                alert("Будь ласка, введіть назву жесту!");
+                return;
+            }
+            if (!actionValue) {
+                alert("Будь ласка, введіть значення дії!");
+                return;
+            }
+
+            const btn = document.getElementById('btn-record-gesture');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+
+            // Зворотний відлік 3.. 2.. 1..
+            let countdown = 3;
+            btn.innerHTML = `⏳ ${countdown}...`;
+            
+            const interval = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    btn.innerHTML = `⏳ ${countdown}...`;
+                } else {
+                    clearInterval(interval);
+                    btn.innerHTML = `📸 Фіксація...`;
+                    
+                    // Запуск запису на бекенді
+                    pywebview.api.start_gesture_recording(name, actionType, actionValue).then(res => {
+                        btn.disabled = false;
+                        btn.innerHTML = originalText;
+                        if (!res || !res.success) {
+                            alert("Помилка ініціалізації запису жесту: " + (res ? res.msg : "Невідома помилка"));
+                        }
+                    });
+                }
+            }, 1000);
+        }
+
+        function onCustomGestureActionTypeChange(val) {
+            const valInput = document.getElementById('custom-gesture-action-value');
+            if (val === 'voice') {
+                valInput.placeholder = 'напр. очистити чат';
+            } else {
+                valInput.placeholder = 'напр. space або ctrl+shift+a';
+            }
+        }
+
+        function onCustomGestureRecorded() {
+            pywebview.api.get_custom_gestures().then(list => {
+                loadCustomGesturesList(list);
+            });
+        }
+
+        let memoryCommands = [];
+
+        function loadMemoryList(mem) {
+            memoryCommands = mem;
+            const container = document.getElementById('memory-list');
+            container.innerHTML = "";
+            if (!mem || mem.length === 0) {
+                container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.82rem; text-align: center; padding: 15px;">Немає запам'ятованих команд</div>`;
+                return;
+            }
+            mem.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "list-item";
+                div.style.padding = '8px 12px';
+                div.style.background = 'rgba(255, 255, 255, 0.02)';
+                div.style.border = '1px solid var(--border-color)';
+                div.style.borderRadius = '6px';
+                div.style.marginBottom = '6px';
+                div.style.display = 'flex';
+                div.style.justifyContent = 'space-between';
+                div.style.alignItems = 'center';
+                
+                const kws = (item.keywords || []).join(', ');
+                
+                div.innerHTML = `
+                    <div style="font-size: 0.82rem; color: var(--text-primary); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 80%;">
+                        <strong>${item.original_text}</strong>
+                        <span style="color: var(--text-muted);"> | [${kws}]</span>
+                    </div>
+                    <button class="btn-mini" onclick="editMemoryItem(${index})" style="background: var(--accent-color); color: white; border: none; padding: 4px 10px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s;">Редагувати</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function editMemoryItem(index) {
+            const item = memoryCommands[index];
+            if (!item) return;
+            document.getElementById('mem-original-text').value = item.original_text || "";
+            document.getElementById('mem-keywords').value = (item.keywords || []).join(', ');
+            document.getElementById('mem-action-type').value = item.action_type || "powershell";
+            document.getElementById('mem-payload').value = item.payload || "";
+        }
+
+        function clearMemoryForm() {
+            document.getElementById('mem-original-text').value = "";
+            document.getElementById('mem-keywords').value = "";
+            document.getElementById('mem-action-type').value = "powershell";
+            document.getElementById('mem-payload').value = "";
+        }
+
+        function saveMemoryItem() {
+            const origText = document.getElementById('mem-original-text').value.trim();
+            const kws = document.getElementById('mem-keywords').value.trim();
+            const actType = document.getElementById('mem-action-type').value;
+            const payload = document.getElementById('mem-payload').value;
+            
+            if (!origText) {
+                alert("Будь ласка, введіть оригінальну фразу!");
+                return;
+            }
+            
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.save_memory_item(origText, kws, actType, payload).then(loadMemoryList);
+            }
+        }
+
+        function deleteMemoryItem() {
+            const origText = document.getElementById('mem-original-text').value.trim();
+            if (!origText) {
+                alert("Оберіть команду для видалення або введіть її оригінальну фразу!");
+                return;
+            }
+            if (confirm(`Ви впевнені, що хочете видалити команду "${origText}"?`)) {
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.delete_memory_item(origText).then(loadMemoryList);
+                }
+                clearMemoryForm();
+            }
+        }
+
+        // --- Shortcuts JS Methods ---
+        function loadShortcuts(sc) {
+            const container = document.getElementById('shortcuts-list');
+            container.innerHTML = "";
+            if (Object.keys(sc).length === 0) {
+                container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 10px;">Немає доданих ярликів</div>`;
+                return;
+            }
+            for (const [phrase, path] of Object.entries(sc)) {
+                const div = document.createElement('div');
+                div.className = "list-item";
+                div.innerHTML = `
+                    <div>
+                        <strong>${phrase}</strong> &rarr; <span style="font-family: monospace; font-size: 0.72rem; color: var(--accent-cyan);">${path}</span>
+                    </div>
+                    <button class="btn-mini" onclick="deleteShortcut('${phrase}')">Видалити</button>
+                `;
+                container.appendChild(div);
+            }
+        }
+        function addShortcut() {
+            const phrase = document.getElementById('shortcut-phrase-input').value.trim();
+            const path = document.getElementById('shortcut-path-input').value.trim();
+            if (phrase && path) {
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.add_shortcut(phrase, path).then(loadShortcuts);
+                }
+                document.getElementById('shortcut-phrase-input').value = "";
+                document.getElementById('shortcut-path-input').value = "";
+            }
+        }
+        function deleteShortcut(phrase) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.delete_shortcut(phrase).then(loadShortcuts);
+            }
+        }
+
+        // --- RAG JS Methods ---
+        function loadRagFiles(files) {
+            const container = document.getElementById('rag-files-list');
+            container.innerHTML = "";
+            if (!files || files.length === 0) {
+                container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 10px;">База знань порожня</div>`;
+                return;
+            }
+            files.forEach(filename => {
+                const div = document.createElement('div');
+                div.className = "list-item";
+                div.innerHTML = `
+                    <span>📄 ${filename}</span>
+                    <button class="btn-mini" onclick="deleteRagDocument('${filename}')">Видалити</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        function addRagDocument() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.add_rag_document().then(loadRagFiles);
+            }
+        }
+        function deleteRagDocument(filename) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.delete_rag_document(filename).then(loadRagFiles);
+            }
+        }
+        function refreshRagList() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.get_rag_files().then(loadRagFiles);
+            }
+        }
+
+        // --- Telegram JS Methods ---
+        function loadTelegramSettings(settings) {
+            document.getElementById('tg-enabled-switch').checked = settings.enabled;
+            document.getElementById('tg-token-input').value = settings.token;
+            document.getElementById('tg-key-label').innerText = `Ключ підключення: ${settings.key}`;
+            
+            const container = document.getElementById('tg-devices-list');
+            container.innerHTML = "";
+            if (!settings.chats || settings.chats.length === 0) {
+                container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 10px;">Немає спарених пристроїв</div>`;
+                return;
+            }
+            settings.chats.forEach(chat_id => {
+                const div = document.createElement('div');
+                div.className = "list-item";
+                div.innerHTML = `
+                    <span>📱 Chat ID: ${chat_id}</span>
+                    <button class="btn-mini" onclick="deleteTelegramDevice('${chat_id}')">Відключити</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        function saveTelegramSettings() {
+            const enabled = document.getElementById('tg-enabled-switch').checked;
+            const token = document.getElementById('tg-token-input').value.trim();
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.save_telegram_settings(enabled, token).then(loadTelegramSettings);
+            }
+        }
+        function regenerateTelegramKey() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.regenerate_telegram_key().then(loadTelegramSettings);
+            }
+        }
+        function deleteTelegramDevice(chat_id) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.delete_telegram_device(parseInt(chat_id)).then(loadTelegramSettings);
+            }
+        }
+        function resetAllTelegramDevices() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.reset_all_telegram_devices().then(loadTelegramSettings);
+            }
+        }
+
+        // --- Integrations JS Methods ---
+        function loadIntegrationsSettings(settings) {
+            document.getElementById('gmail-user-input').value = settings.gmail_username;
+            document.getElementById('gmail-pass-input').value = settings.gmail_password;
+            document.getElementById('discord-url-input').value = settings.discord_webhook_url;
+        }
+        function saveIntegrationsSettings() {
+            const user = document.getElementById('gmail-user-input').value.trim();
+            const pass = document.getElementById('gmail-pass-input').value.trim();
+            const url = document.getElementById('discord-url-input').value.trim();
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.save_integrations_settings(user, pass, url).then(loadIntegrationsSettings);
+            }
+        }
+        function showIntegrationsStatus(text, success) {
+            const lbl = document.getElementById('integrations-status-lbl');
+            lbl.innerText = text;
+            lbl.style.color = success ? 'var(--green-color)' : 'var(--red-color)';
+            setTimeout(() => { lbl.innerText = ""; }, 5000);
+        }
+        function testGmailSmtp() {
+            const user = document.getElementById('gmail-user-input').value.trim();
+            const pass = document.getElementById('gmail-pass-input').value.trim();
+            showIntegrationsStatus("Надсилання тестового листа...", true);
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.test_gmail_smtp(user, pass).then(res => {
+                    showIntegrationsStatus(res.msg, res.success);
+                });
+            }
+        }
+        function testGmailImap() {
+            const user = document.getElementById('gmail-user-input').value.trim();
+            const pass = document.getElementById('gmail-pass-input').value.trim();
+            showIntegrationsStatus("Перевірка поштової скриньки...", true);
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.test_gmail_imap(user, pass).then(res => {
+                    showIntegrationsStatus(res.msg, res.success);
+                });
+            }
+        }
+        function testDiscordWebhook() {
+            const url = document.getElementById('discord-url-input').value.trim();
+            showIntegrationsStatus("Надсилання вебхука...", true);
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.test_discord_webhook(url).then(res => {
+                    showIntegrationsStatus(res.msg, res.success);
+                });
+            }
+        }
+
+        // --- Help JS Methods ---
+        function switchHelpTab(tabId) {
+            document.getElementById('help-tab-features').style.display = tabId === 'features' ? 'flex' : 'none';
+            document.getElementById('help-tab-commands').style.display = tabId === 'commands' ? 'flex' : 'none';
+            document.getElementById('help-tab-changelog').style.display = tabId === 'changelog' ? 'flex' : 'none';
+            
+            document.getElementById('btn-tab-help-features').classList.toggle('active', tabId === 'features');
+            document.getElementById('btn-tab-help-commands').classList.toggle('active', tabId === 'commands');
+            document.getElementById('btn-tab-help-changelog').classList.toggle('active', tabId === 'changelog');
+        }
+
+        function loadHelpData(sections, updates, commands) {
+            // Render features (sections)
+            const featuresContainer = document.getElementById('help-tab-features');
+            featuresContainer.innerHTML = '';
+            
+            sections.forEach(sec => {
+                const card = document.createElement('div');
+                card.className = 'help-card';
+                
+                // Color left accent line
+                const accent = document.createElement('div');
+                accent.className = 'help-card-accent';
+                accent.style.background = sec.color || 'var(--accent-color)';
+                
+                const body = document.createElement('div');
+                body.className = 'help-card-body';
+                
+                const header = document.createElement('div');
+                header.className = 'help-card-header';
+                
+                const title = document.createElement('div');
+                title.className = 'help-card-title';
+                title.style.color = sec.color || 'var(--accent-color)';
+                title.innerText = sec.title;
+                
+                const arrow = document.createElement('div');
+                arrow.className = 'help-card-arrow';
+                arrow.innerHTML = '&#9654;';
+                
+                header.appendChild(title);
+                header.appendChild(arrow);
+                
+                const text = document.createElement('div');
+                text.className = 'help-card-text';
+                text.innerText = sec.content;
+                
+                body.appendChild(header);
+                body.appendChild(text);
+                
+                card.appendChild(accent);
+                card.appendChild(body);
+                
+                card.onclick = function() {
+                    card.classList.toggle('expanded');
+                };
+                
+                featuresContainer.appendChild(card);
+            });
+            
+            // Render commands
+            const commandsContainer = document.getElementById('help-tab-commands');
+            commandsContainer.innerHTML = '';
+            if (commands && Array.isArray(commands)) {
+                commands.forEach(cat => {
+                    const card = document.createElement('div');
+                    card.className = 'help-card';
+                    
+                    const accent = document.createElement('div');
+                    accent.className = 'help-card-accent';
+                    accent.style.background = cat.color || 'var(--accent-color)';
+                    
+                    const body = document.createElement('div');
+                    body.className = 'help-card-body';
+                    
+                    const header = document.createElement('div');
+                    header.className = 'help-card-header';
+                    
+                    const title = document.createElement('div');
+                    title.className = 'help-card-title';
+                    title.style.color = cat.color || 'var(--accent-color)';
+                    title.innerText = cat.category;
+                    
+                    const arrow = document.createElement('div');
+                    arrow.className = 'help-card-arrow';
+                    arrow.innerHTML = '&#9654;';
+                    
+                    header.appendChild(title);
+                    header.appendChild(arrow);
+                    
+                    const text = document.createElement('div');
+                    text.className = 'help-card-text';
+                    
+                    const list = document.createElement('div');
+                    list.style.display = 'flex';
+                    list.style.flexDirection = 'column';
+                    list.style.gap = '10px';
+                    list.style.marginTop = '4px';
+                    
+                    cat.commands.forEach(cmd => {
+                        const item = document.createElement('div');
+                        item.style.display = 'flex';
+                        item.style.flexDirection = 'column';
+                        item.style.gap = '2px';
+                        item.style.borderBottom = '1px solid rgba(255, 255, 255, 0.05)';
+                        item.style.paddingBottom = '6px';
+                        
+                        const phrase = document.createElement('div');
+                        phrase.style.fontWeight = '600';
+                        phrase.style.color = 'var(--accent-cyan)';
+                        phrase.style.fontSize = '0.85rem';
+                        phrase.innerText = `«${cmd.phrase}»`;
+                        
+                        const desc = document.createElement('div');
+                        desc.style.fontSize = '0.78rem';
+                        desc.style.color = 'var(--text-primary)';
+                        desc.innerText = cmd.desc;
+                        
+                        item.appendChild(phrase);
+                        item.appendChild(desc);
+                        list.appendChild(item);
+                    });
+                    
+                    text.appendChild(list);
+                    body.appendChild(header);
+                    body.appendChild(text);
+                    
+                    card.appendChild(accent);
+                    card.appendChild(body);
+                    
+                    card.onclick = function() {
+                        card.classList.toggle('expanded');
+                    };
+                    
+                    commandsContainer.appendChild(card);
+                });
+            }
+            
+            // Render changelog (updates)
+            const changelogContainer = document.getElementById('help-tab-changelog');
+            changelogContainer.innerHTML = '';
+            
+            updates.forEach(upd => {
+                const card = document.createElement('div');
+                card.className = 'help-changelog-card';
+                
+                const header = document.createElement('div');
+                header.className = 'help-changelog-header';
+                
+                const version = document.createElement('div');
+                version.className = 'help-changelog-version';
+                version.innerText = upd.version;
+                
+                const date = document.createElement('div');
+                date.className = 'help-changelog-date';
+                date.innerText = upd.date || '';
+                
+                header.appendChild(version);
+                header.appendChild(date);
+                
+                const details = document.createElement('div');
+                details.className = 'help-changelog-details';
+                details.innerText = upd.details;
+                
+                card.appendChild(header);
+                card.appendChild(details);
+                
+                changelogContainer.appendChild(card);
+            });
+        }
+
+        // --- Camera & Virtual Keyboard JS Logic ---
+        let cameraStreaming = false;
+
+        function toggleCameraStream() {
+            if (cameraStreaming) {
+                stopCameraStreamExplicitly();
+            } else {
+                startCameraStreamExplicitly();
+            }
+        }
+
+        function startCameraStreamExplicitly() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.start_camera_stream().then(res => {
+                    if (res.success) {
+                        cameraStreaming = true;
+                        document.getElementById('btn-camera-stream').innerText = "Вимкнути трансляцію";
+                        document.getElementById('btn-camera-stream').style.background = "var(--red-color)";
+                        document.getElementById('camera-frame-img').style.display = 'block';
+                        document.getElementById('camera-fallback-msg').style.display = 'none';
+                    } else {
+                        alert("Помилка запуску камери: " + res.msg);
+                    }
+                });
+            }
+        }
+
+        function stopCameraStreamExplicitly() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.stop_camera_stream().then(res => {
+                    if (res.success) {
+                        cameraStreaming = false;
+                        document.getElementById('btn-camera-stream').innerText = "Увімкнути трансляцію";
+                        document.getElementById('btn-camera-stream').style.background = "var(--accent-color)";
+                        document.getElementById('camera-frame-img').style.display = 'none';
+                        document.getElementById('camera-frame-img').src = '';
+                        document.getElementById('camera-fallback-msg').style.display = 'block';
+                    }
+                });
+            }
+        }
+
+        function toggleVirtualKeyboard(enabled) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.toggle_virtual_keyboard(enabled);
+            }
+        }
+
+        function toggleCameraDebug(enabled) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.toggle_camera_debug(enabled);
+            }
+        }
+
+        function setKeyboardMode(mode) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.set_keyboard_mode(mode).then(() => {
+                    updateCameraInstructions(mode);
+                });
+            }
+        }
+
+        function startCameraCalibration() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.start_camera_calibration().then(res => {
+                    if (!res.success) {
+                        alert(res.msg);
+                    }
+                });
+            }
+        }
+
+        function updateCameraFrame(base64Data) {
+            const img = document.getElementById('camera-frame-img');
+            if (img && cameraStreaming) {
+                img.src = base64Data;
+            }
+        }
+
+        function updateCameraInstructions(mode) {
+            const instText = document.getElementById('camera-instructions-text');
+            const calBtn = document.getElementById('btn-camera-calibrate');
+            if (mode === 'desk') {
+                calBtn.style.display = 'inline-block';
+                instText.innerHTML = `
+                    <strong>Режим "На столі" (Паперова клавіатура):</strong><br>
+                    1. Увімкніть трансляцію камери та активуйте перемикач "Клавіатура".<br>
+                    2. Натисніть кнопку <strong>"Калібрувати кути"</strong>.<br>
+                    3. Послідовно наведіть вказівний палець на кути аркуша паперу/килимка на столі (відповідно до підказок на екрані) та утримуйте його нерухомо 1.5 секунди для фіксації кожного кута.<br>
+                    4. Після успішного калібрування торкайтеся пальцем паперових клавіш на столі. Утримання пальця над клавішею 0.8 секунди введе відповідну літеру.
+                `;
+            } else if (mode === 'air') {
+                calBtn.style.display = 'none';
+                instText.innerHTML = `
+                    <strong>Режим "У повітрі" (Наекранна клавіатура):</strong><br>
+                    1. Увімкніть трансляцію камери та активуйте перемикач "Клавіатура".<br>
+                    2. По центру кадру з'явиться напівпрозора сітка клавіатури ЙЦУКЕН.<br>
+                    3. Піднесіть руку та утримуйте вказівний палець у повітрі над потрібною клавішею сітки протягом 0.8 сек для її друку.
+                `;
+            }
+        }
+
+        // Initialize camera instructions on load
+        setTimeout(() => {
+            updateCameraInstructions(document.getElementById('camera-keyboard-mode').value);
+        }, 500);
+
+        // --- Mod Hub JS Methods ---
+        let allMods = [];
+        let activeModDetailsId = null;
+
+        function loadMods(data) {
+            let mods = [];
+            let status = "not_checked";
+            let repos = ["QDee0/q-plugins-repository"];
+            
+            if (data && typeof data === 'object' && !Array.isArray(data)) {
+                mods = data.plugins || [];
+                status = data.status || "not_checked";
+                repos = data.repos || repos;
+            } else {
+                mods = data || [];
+            }
+            
+            allMods = mods;
+            
+            // Sync GitHub UI Elements
+            const badge = document.getElementById('github-status-badge');
+            
+            // Render monitored repos list
+            renderMonitoredRepos(repos);
+            
+            if (badge) {
+                if (status === "connected") {
+                    badge.innerHTML = "🟢 Моніторинг активний";
+                    badge.style.color = "var(--green-color)";
+                    badge.style.background = "rgba(16, 185, 129, 0.1)";
+                    badge.style.border = "1px solid rgba(16, 185, 129, 0.2)";
+                } else if (status === "error_404") {
+                    badge.innerHTML = "🔴 Деякі джерела не знайдено (404)";
+                    badge.style.color = "var(--red-color)";
+                    badge.style.background = "rgba(239, 68, 68, 0.1)";
+                    badge.style.border = "1px solid rgba(239, 68, 68, 0.2)";
+                } else if (status === "error_connection") {
+                    badge.innerHTML = "⚠️ Помилка мережі моніторингу";
+                    badge.style.color = "var(--text-muted)";
+                    badge.style.background = "rgba(100, 116, 139, 0.1)";
+                    badge.style.border = "1px solid rgba(100, 116, 139, 0.2)";
+                } else {
+                    badge.innerHTML = "⚪ Статус невідомий";
+                    badge.style.color = "var(--text-muted)";
+                    badge.style.background = "rgba(255, 255, 255, 0.05)";
+                    badge.style.border = "1px solid var(--border-color)";
+                }
+            }
+
+            const installedList = document.getElementById('installed-mods-list');
+            const recommendedList = document.getElementById('recommended-mods-list');
+            
+            installedList.innerHTML = "";
+            recommendedList.innerHTML = "";
+            
+            let installedCount = 0;
+            let recommendedCount = 0;
+            
+            mods.forEach(mod => {
+                const card = document.createElement('div');
+                card.className = 'mod-card';
+                
+                const isInstalled = mod.installed;
+                const statusChecked = mod.enabled ? 'checked' : '';
+                const compatibilityText = mod.compatibility === 'compatible' ? 'Сумісний' : 'Ні (Важко реалізувати)';
+                const compatibilityClass = mod.compatibility === 'compatible' ? 'compatible' : 'incompatible';
+                
+                let actionBtnHtml = '';
+                if (isInstalled) {
+                    actionBtnHtml = `
+                        <div class="mod-actions">
+                            <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="showModDetails('${mod.id}')">Деталі</button>
+                            <label class="switch">
+                                <input type="checkbox" ${statusChecked} onchange="toggleMod('${mod.id}', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                            <button class="btn-mini" style="padding: 6px 10px; font-size: 0.72rem;" onclick="deleteMod('${mod.id}')">Видалити</button>
+                        </div>
+                    `;
+                    installedCount++;
+                } else {
+                    if (mod.compatibility === 'compatible') {
+                        actionBtnHtml = `
+                            <div class="mod-actions">
+                                <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="showModDetails('${mod.id}')">Деталі</button>
+                                <button class="btn-action-primary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="installMod('${mod.id}')">Встановити</button>
+                            </div>
+                        `;
+                    } else {
+                        actionBtnHtml = `
+                            <div class="mod-actions">
+                                <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="showModDetails('${mod.id}')">Деталі</button>
+                                <span style="font-size: 0.72rem; color: var(--red-color); background: rgba(239,68,68,0.1); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(239,68,68,0.2); font-weight: bold; cursor: help;" title="${mod.incompatibility_reason || 'Важко реалізувати'}">Неможливо</span>
+                            </div>
+                        `;
+                    }
+                    recommendedCount++;
+                }
+                
+                card.innerHTML = `
+                    <div class="mod-info">
+                        <div class="mod-header-row">
+                            <span class="mod-title">${mod.name}</span>
+                            <span class="mod-version">v${mod.version}</span>
+                        </div>
+                        <div class="mod-desc-container">${formatDescription(mod.description)}</div>
+                        <div class="mod-meta" style="margin-top: 4px;">
+                            <span>Автор: <strong class="mod-author">${mod.author}</strong></span>
+                            <span>Сумісність: <strong class="mod-compatibility ${compatibilityClass}">${compatibilityText}</strong></span>
+                            ${mod.repo_origin ? `<span>Джерело: <strong class="mod-author" style="color: var(--accent-cyan); text-decoration: underline; cursor: pointer;" onclick="window.pywebview.api.send_command('відкрий https://github.com/${mod.repo_origin}')">${mod.repo_origin}</strong></span>` : ''}
+                        </div>
+                    </div>
+                    ${actionBtnHtml}
+                `;
+                
+                if (isInstalled) {
+                    installedList.appendChild(card);
+                } else {
+                    recommendedList.appendChild(card);
+                }
+            });
+            
+            if (installedCount === 0) {
+                installedList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 15px;">Немає встановлених плагінів</div>`;
+            }
+            if (recommendedCount === 0) {
+                recommendedList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 15px;">Усі рекомендовані плагіни вже встановлені</div>`;
+            }
+        }
+
+        function renderMonitoredRepos(repos) {
+            const list = document.getElementById('monitored-repos-list');
+            if (!list) return;
+            list.innerHTML = "";
+            
+            if (!repos || repos.length === 0) {
+                list.innerHTML = `<div style="color: var(--text-muted); font-size: 0.72rem; text-align: center; padding: 6px;">Немає джерел для моніторингу</div>`;
+                return;
+            }
+            
+            repos.forEach(repo => {
+                const row = document.createElement('div');
+                row.style.display = 'flex';
+                row.style.justify = 'space-between';
+                row.style.alignItems = 'center';
+                row.style.padding = '4px 8px';
+                row.style.background = 'rgba(255,255,255,0.02)';
+                row.style.border = '1px solid rgba(255,255,255,0.04)';
+                row.style.borderRadius = '4px';
+                row.style.marginBottom = '3px';
+                
+                row.innerHTML = `
+                    <span style="font-size: 0.74rem; color: var(--accent-cyan); font-weight: 500;">${repo}</span>
+                    <button style="background: transparent; border: none; color: var(--red-color); cursor: pointer; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; padding: 2px;" onclick="removeMonitoredRepo('${repo}')" title="Видалити джерело">❌</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function addMonitoredRepo() {
+            const input = document.getElementById('mod-github-repo-input');
+            const repoVal = input.value.trim();
+            if (!repoVal || repoVal.split('/').length !== 2) {
+                alert("Будь ласка, введіть репозиторій у форматі 'власник/назва-репозиторію'!");
+                return;
+            }
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.add_monitored_repo(repoVal).then(loadMods);
+                input.value = "";
+            }
+        }
+
+        function removeMonitoredRepo(repoName) {
+            if (confirm(`Ви дійсно хочете припинити моніторинг репозиторію '${repoName}'?`)) {
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.remove_monitored_repo(repoName).then(loadMods);
+                }
+            }
+        }
+
+        function formatDescription(desc) {
+            if (desc.includes("🎯 Суть") && desc.includes("🛠️ Що робить") && desc.includes("⚡ Вплив")) {
+                const parts = desc.split("|").map(p => p.trim());
+                let html = '<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 0.76rem; border-left: 2px solid var(--accent-color); padding-left: 8px; margin-bottom: 6px;">';
+                parts.forEach(part => {
+                    html += `<span class="desc-part" style="line-height: 1.4; color: var(--text-primary);">${part}</span>`;
+                });
+                html += '</div>';
+                return html;
+            }
+            return `<span class="mod-desc">${desc}</span>`;
+        }
+
+        function searchExternalPlugins() {
+            const query = document.getElementById('mod-search-input').value.trim();
+            const container = document.getElementById('search-results-container');
+            const list = document.getElementById('search-results-list');
+            
+            list.innerHTML = `<div style="color: var(--text-muted); font-size: 0.78rem; padding: 10px;">⏳ Пошук репозиторіїв на GitHub...</div>`;
+            container.style.display = 'block';
+            
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.search_external_plugins(query).then(renderSearchResults);
+            }
+        }
+
+        function renderSearchResults(results) {
+            const list = document.getElementById('search-results-list');
+            list.innerHTML = "";
+            
+            if (!results || results.length === 0) {
+                list.innerHTML = `<div style="color: var(--text-muted); font-size: 0.78rem; padding: 10px;">❌ Нічого не знайдено за цим запитом. Для пошуку плагінів розробники повинні додати тему "q-assistant-plugin" до своїх репозиторіїв.</div>`;
+                return;
+            }
+            
+            results.forEach(repo => {
+                const row = document.createElement('div');
+                row.className = 'list-item';
+                row.style.background = 'rgba(255,255,255,0.01)';
+                row.style.padding = '8px 10px';
+                row.style.border = '1px solid rgba(255,255,255,0.04)';
+                row.style.marginBottom = '4px';
+                
+                row.innerHTML = `
+                    <div style="display: flex; flex-direction: column; gap: 2px; max-width: 75%;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 0.78rem; font-weight: bold; color: var(--accent-cyan);">${repo.full_name}</span>
+                            <span style="font-size: 0.68rem; color: var(--text-muted);">⭐ ${repo.stars}</span>
+                        </div>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.2;">${repo.description}</span>
+                    </div>
+                    <button class="btn-action-primary" style="padding: 4px 8px; font-size: 0.72rem; background: var(--green-color);" onclick="installExternalPlugin('${repo.full_name}')">Встановити</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function installExternalPlugin(repoFullName) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.install_external_plugin(repoFullName).then(data => {
+                    // Refresh mods lists
+                    loadMods(data);
+                    // Hide search results container
+                    document.getElementById('search-results-container').style.display = 'none';
+                    document.getElementById('mod-search-input').value = "";
+                });
+            }
+        }
+
+        function installDirectPlugin() {
+            const repoVal = document.getElementById('mod-direct-repo-input').value.trim();
+            if (!repoVal || repoVal.split('/').length !== 2) {
+                alert("Будь ласка, введіть репозиторій у форматі 'власник/назва-репозиторію'!");
+                return;
+            }
+            installExternalPlugin(repoVal);
+            document.getElementById('mod-direct-repo-input').value = "";
+        }
+
+        function toggleMod(pluginId, enable) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.toggle_mod(pluginId, enable).then(loadMods);
+            }
+        }
+
+        function installMod(pluginId) {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.install_mod(pluginId).then(loadMods);
+            }
+        }
+
+        function deleteMod(pluginId) {
+            if (confirm(`Ви дійсно хочете видалити мод '${pluginId}' з диска?`)) {
+                if (window.pywebview && window.pywebview.api) {
+                    window.pywebview.api.delete_mod(pluginId).then(loadMods);
+                }
+            }
+        }
+
+        function showModDetails(pluginId) {
+            const mod = allMods.find(m => m.id === pluginId);
+            if (!mod) return;
+            
+            activeModDetailsId = pluginId;
+            
+            document.getElementById('mod-modal-title').innerText = mod.name;
+            
+            // Add incompatibility reason to description if applicable
+            const descElem = document.getElementById('mod-modal-desc');
+            if (mod.compatibility !== 'compatible' && mod.incompatibility_reason) {
+                descElem.innerHTML = `${mod.description}<br><br><span style="color: var(--red-color); font-weight: bold;">⚠️ Причина несумісності:</span> ${mod.incompatibility_reason}`;
+            } else {
+                descElem.innerText = mod.description;
+            }
+            
+            document.getElementById('mod-modal-version').innerText = mod.version;
+            document.getElementById('mod-modal-author').innerText = mod.author;
+            
+            const compat = document.getElementById('mod-modal-compatibility');
+            if (mod.compatibility === 'compatible') {
+                compat.innerText = 'Сумісний';
+                compat.className = 'compatible';
+                compat.style.color = 'var(--green-color)';
+            } else {
+                compat.innerText = 'Ні (Важко реалізувати)';
+                compat.className = 'incompatible';
+                compat.style.color = 'var(--red-color)';
+            }
+            
+            document.getElementById('mod-modal-code').innerText = mod.code || '# Код відсутній або не завантажений';
+            document.getElementById('mod-modal-changelog').innerText = mod.changelog || 'Журнал змін відсутній для цього плагіна.';
+            
+            // Switch to details tab by default
+            switchModModalTab('details');
+            
+            document.getElementById('mod-detail-modal').style.display = 'flex';
+        }
+
+        function switchModModalTab(tabId) {
+            document.getElementById('mod-modal-tab-details').style.display = tabId === 'details' ? 'flex' : 'none';
+            document.getElementById('mod-modal-tab-code').style.display = tabId === 'code' ? 'flex' : 'none';
+            document.getElementById('mod-modal-tab-changelog').style.display = tabId === 'changelog' ? 'flex' : 'none';
+            
+            document.getElementById('btn-mod-tab-details').classList.toggle('active', tabId === 'details');
+            document.getElementById('btn-mod-tab-code').classList.toggle('active', tabId === 'code');
+            document.getElementById('btn-mod-tab-changelog').classList.toggle('active', tabId === 'changelog');
+        }
+
+        function closeModDetailModal() {
+            document.getElementById('mod-detail-modal').style.display = 'none';
+            activeModDetailsId = null;
+        }
+
+        // Setup IPC message to signal webview is fully loaded
+        window.addEventListener('pywebviewready', function() {
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.on_web_loaded();
+            }
+        });
+    </script>
+</body>
+</html>

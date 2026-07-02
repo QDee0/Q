@@ -1,0 +1,25 @@
+SpeechRecognition
+PyAudio
+edge-tts
+pygame-ce
+keyboard
+google-generativeai
+python-dotenv
+customtkinter
+pystray
+Pillow
+pyautogui
+openai
+d u c k d u c k g o - s e a r c h  
+ 
+pycaw
+comtypes
+pyTelegramBotAPI
+fastapi
+uvicorn
+websockets
+torch --index-url https://download.pytorch.org/whl/cpu
+pywinauto
+pywinstyles
+pywebview
+

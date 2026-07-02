@@ -1,0 +1,137 @@
+[
+  {
+    "query": "play some music",
+    "command": 1,
+    "responses": {
+      "gemini": "Виконую: Запуск аудіопотоку. Статус: Media_Play.",
+      "gpt": "Звичайно, я із задоволенням вмикаю для вас музику.",
+      "grok": "Музончик пішов! Роби голосніше, поки сусіди не викликали копів."
+    }
+  },
+  {
+    "query": "turn on the songs",
+    "command": 1,
+    "responses": {
+      "gemini": "Виконую: Запуск медіа-пристрою.",
+      "gpt": "Вмикаю ваші аудіозаписи.",
+      "grok": "Запускаю треки. Насолоджуйся звуком!"
+    }
+  },
+  {
+    "query": "stop the music now",
+    "command": 2,
+    "responses": {
+      "gemini": "Виконую: Зупинка медіа-сесії. Статус: Media_Pause.",
+      "gpt": "Призупиняю відтворення музики.",
+      "grok": "Окей, вимикаю цей шум. Тиша відновлена."
+    }
+  },
+  {
+    "query": "pause playback",
+    "command": 2,
+    "responses": {
+      "gemini": "Виконую: Пауза відтворення.",
+      "gpt": "Ставлю відтворення на паузу.",
+      "grok": "Зупинив плеєр. Чекаю на твою команду."
+    }
+  },
+  {
+    "query": "open google chrome web browser",
+    "command": 3,
+    "responses": {
+      "gemini": "Виконую: Запуск процесу chrome.exe.",
+      "gpt": "Відкриваю ваш веб-браузер Google Chrome.",
+      "grok": "Запускаю Chrome. Погнали серфити інтернет."
+    }
+  },
+  {
+    "query": "start browser",
+    "command": 3,
+    "responses": {
+      "gemini": "Виконую: Відкриття інтернет-браузера.",
+      "gpt": "Запускаю програму для перегляду веб-сторінок.",
+      "grok": "Відкриваю вікно у всесвітню мережу. Вперед!"
+    }
+  },
+  {
+    "query": "close the browser window",
+    "command": 4,
+    "responses": {
+      "gemini": "Виконую: Stop-Process -Name chrome.",
+      "gpt": "Закриваю всі активні вікна браузера Chrome.",
+      "grok": "Закрив браузер. Досить на сьогодні інтернету."
+    }
+  },
+  {
+    "query": "kill chrome browser",
+    "command": 4,
+    "responses": {
+      "gemini": "Виконую: Примусове завершення chrome.exe.",
+      "gpt": "Примусово закриваю додаток Google Chrome.",
+      "grok": "Вбив процес Chrome. Пам'ять звільнено."
+    }
+  },
+  {
+    "query": "what time is it right now",
+    "command": 5,
+    "responses": {
+      "gemini": "Запит: Поточний системний час. Відповідь: {time}.",
+      "gpt": "Зараз {time}. Радий підказати вам час.",
+      "grok": "На годиннику у нас {time}. Не втрачай лік часу!"
+    }
+  },
+  {
+    "query": "tell me current time",
+    "command": 5,
+    "responses": {
+      "gemini": "Запит: Читання системного часу.",
+      "gpt": "Поточний час становить {time}.",
+      "grok": "Зараз рівно {time}. Час діяти!"
+    }
+  },
+  {
+    "query": "please mute the sound",
+    "command": 6,
+    "responses": {
+      "gemini": "Виконую: Системне приглушення звуку. Volume: Muted.",
+      "gpt": "Вмикаю беззвучний режим на комп'ютері.",
+      "grok": "Вирубив звук. Повна тиша за вашим вибором."
+    }
+  },
+  {
+    "query": "unmute my microphone",
+    "command": 7,
+    "responses": {
+      "gemini": "Виконую: Активація аудіовходу. Mic: Enabled.",
+      "gpt": "Вмикаю ваш мікрофон назад.",
+      "grok": "Ввімкнув мікрофон. Тепер тебе знову чути."
+    }
+  },
+  {
+    "query": "how is the weather outside",
+    "command": 8,
+    "responses": {
+      "gemini": "Запит: Статус погоди. Прогноз: Хмарно, без опадів.",
+      "gpt": "Погода на сьогодні чудова, температура комфортна.",
+      "grok": "Погода шепче: вийди на вулицю або залишайся кодити далі."
+    }
+  },
+  {
+    "query": "show system status info",
+    "command": 9,
+    "responses": {
+      "gemini": "Виконую: Docker_List. Статус контейнерів: Active.",
+      "gpt": "Показую актуальний стан системних контейнерів Docker.",
+      "grok": "Зчитую інфо про докер-контейнери. Все працює стабільно."
+    }
+  },
+  {
+    "query": "check running containers",
+    "command": 9,
+    "responses": {
+      "gemini": "Запит: Перевірка працездатності Docker.",
+      "gpt": "Перевіряю статус активних контейнерів у вашій системі.",
+      "grok": "Сканую докер. Всі системи в нормі, контейнери запущені."
+    }
+  }
+]

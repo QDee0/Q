@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Models and Large Weights
+model_weights.json
+models/ollama/models_cache/
+models/ollama/models_cache
+
+# Logs and temp files
+*.log
+temp_voice_*.mp3
+temp_voice_sent_*.mp3
+output.log
+session.log
+training_log.json
+
+# Local configurations
+.env
+config.json
+
+# IDEs
+.idea/
+.vscode/

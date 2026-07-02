@@ -1,0 +1,19 @@
+# AI Assistant Rules for Q Project
+
+## System Context
+This repository contains "Q Assistant" (К'ю), a mature, fully developed Python-based voice assistant for Windows.
+
+## Immediate Action Required on Startup
+1. DO NOT ask the user to start a new project.
+2. DO NOT suggest initializing a clean codebase.
+3. IMMEDIATELY open and read:
+   - `history/README.md`
+   - `history/development_roadmap.md`
+   - `history/comprehensive_development_log.md`
+4. Always proceed with the ongoing optimizations outlined in `implementation_plan.md` or the tasks listed in `task.md`.
+
+## Session Cleanup Rule
+Before completing your turn or exiting, always execute:
+`python history/gather_history.py`
+and synchronize the `history/` directory to the runtime mirror:
+`C:\Users\Ілля\.gemini\antigravity\scratch\voice_assistant\history`

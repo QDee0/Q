@@ -1,0 +1,39 @@
+switchPage function:
+function switchPage(pageId) {
+            document.querySelectorAll('.content-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('nav-' + pageId).classList.add('active');
+            currentTab = pageId;
+
+            if (pageId === 'logs') {
+                // Scroll logs textarea to bottom
+                setTimeout(() => {
+                    const l = document.getElementById('system-logs-area');
+                    l.scrollTop = l.scrollHeight;
+                }, 50);
+            }
+        }
+
+        // Handle enter key in input bar
+        function handleInputKey(event) {
+            if (event.key === 'Enter') {
+                submitInput();
+            }
+        }
+
+        function updateInputButton() {
+            const input = document.getElementById('chat-input');
+            const btn = document.getElementById('input-btn');
+            if (input.value.trim() !== "") {
+                btn.innerHTML = "✈️";
+                btn.style.background = "linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-color) 100%)";
+            } else {
+                btn.innerHTML = "🎤";
+                btn.style.background = "linear-gradient(135deg, var(--accent-color) 0%, var(--accent-cyan) 100%)";
+            }
+        }
+
+        function submitInput() {
+  

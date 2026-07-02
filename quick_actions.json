@@ -1,0 +1,18 @@
+[
+    {
+        "label": "🎮 Discord",
+        "command": "запусти Discord"
+    },
+    {
+        "label": "🎵 Spotify",
+        "command": "запусти Spotify"
+    },
+    {
+        "label": "🧹 Очистити",
+        "command": "очистити чат"
+    },
+    {
+        "label": "📷 Скріншот",
+        "command": "зроби скріншот"
+    }
+]
